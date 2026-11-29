@@ -1,4 +1,6 @@
 "use client";
+
+import Link from "next/link";
 import StageCost from "./stage-cost";
 import StageRequests from "./stage-requests";
 
@@ -274,7 +276,7 @@ export default function StagePage() {
     });
   }
 
-  if (error && !detail && !gated) return <Shell projectId={projectId} title=""><p className={`${styles.notice} ${styles.error}`} role="alert">{error}{isPlanMessage(error) && <> <a href="/account/plan" style={{ color: "inherit", fontWeight: 700 }}>{t("Открыть тариф →")}</a></>}</p></Shell>;
+  if (error && !detail && !gated) return <Shell projectId={projectId} title=""><p className={`${styles.notice} ${styles.error}`} role="alert">{error}{isPlanMessage(error) && <> <Link href="/account/plan" style={{ color: "inherit", fontWeight: 700 }}>{t("Открыть тариф →")}</Link></>}</p></Shell>;
   if (gated) return <Shell projectId={projectId} title=""><ConfidentialityGate projectId={projectId} onAccepted={reopenGate} /></Shell>;
   if (!detail) return <Shell projectId={projectId} title=""><p className={styles.muted}>{t("Загружаем этап…")}</p></Shell>;
 
@@ -336,13 +338,13 @@ export default function StagePage() {
       {/* The stage passport: open while the stage is new, folded once there is a result. */}
       <StagePassport purpose={stage.purpose} outcome={stage.outcome} guide={stage.guide} inputs={detail.inputs} acceptance={stage.acceptance} open={!detail.current} />
       {stage.artifactType === "site" && detail.options.technology === "developer" && (
-        <p className={`${styles.notice} ${styles.info}`}>{t("Выбран свой стек у разработчика: сайт он делает и размещает сам, проверки и публикация BuildPath к нему не применяются. Сборка с ИИ ниже сделает сайт на технологиях BuildPath — это удобно как образец для разработчика.")}{" "}<a href={`/projects/${projectId}/choices/technologies`}>{t("Изменить решение →")}</a></p>
+        <p className={`${styles.notice} ${styles.info}`}>{t("Выбран свой стек у разработчика: сайт он делает и размещает сам, проверки и публикация BuildPath к нему не применяются. Сборка с ИИ ниже сделает сайт на технологиях BuildPath — это удобно как образец для разработчика.")}{" "}<Link href={`/projects/${projectId}/choices/technologies`}>{t("Изменить решение →")}</Link></p>
       )}
       {stage.artifactType === "site" && detail.options.technology === "constructor" && (
-        <p className={`${styles.notice} ${styles.info}`}>{t("Выбран конструктор сайтов: сайт соберёте там, перенеся тексты вручную. Сборка с ИИ сделает сайт на технологиях BuildPath — как образец того, что получится.")}{" "}<a href={`/projects/${projectId}/choices/technologies`}>{t("Изменить решение →")}</a></p>
+        <p className={`${styles.notice} ${styles.info}`}>{t("Выбран конструктор сайтов: сайт соберёте там, перенеся тексты вручную. Сборка с ИИ сделает сайт на технологиях BuildPath — как образец того, что получится.")}{" "}<Link href={`/projects/${projectId}/choices/technologies`}>{t("Изменить решение →")}</Link></p>
       )}
       {stage.artifactType === "site" && detail.options.technology === null && (
-        <p className={styles.small} style={{ margin: "-6px 0 14px" }}>{t("Сборка делается на технологиях BuildPath. Нужен свой стек или конструктор?")}{" "}<a href={`/projects/${projectId}/choices/technologies`}>{t("Сравнить варианты →")}</a></p>
+        <p className={styles.small} style={{ margin: "-6px 0 14px" }}>{t("Сборка делается на технологиях BuildPath. Нужен свой стек или конструктор?")}{" "}<Link href={`/projects/${projectId}/choices/technologies`}>{t("Сравнить варианты →")}</Link></p>
       )}
 
       {specialist && assignment && (
@@ -378,7 +380,7 @@ export default function StagePage() {
           {[...new Set(stage.waitingBranches.map((item) => item.sourceTitle))].map((source) => (
             <p key={source} style={{ margin: "0 0 6px" }}>
               {t("Изменился этап «")}{source}{t("». Ждём решения этапов:")}{" "}{stage.waitingBranches!.filter((item) => item.sourceTitle === source).map((item, index) => (
-                <span key={item.stageKey}>{index > 0 ? ", " : ""}<a href={`/projects/${projectId}/stages/${item.stageKey}`}>«{item.title}»</a></span>
+                <span key={item.stageKey}>{index > 0 ? ", " : ""}<Link href={`/projects/${projectId}/stages/${item.stageKey}`}>«{item.title}»</Link></span>
               ))}.
             </p>
           ))}
@@ -388,17 +390,17 @@ export default function StagePage() {
 
 
 
-      {error && <p className={`${styles.notice} ${styles.error}`} role="alert">{error}{isPlanMessage(error) && <> <a href="/account/plan" style={{ color: "inherit", fontWeight: 700 }}>{t("Открыть тариф →")}</a></>}</p>}
+      {error && <p className={`${styles.notice} ${styles.error}`} role="alert">{error}{isPlanMessage(error) && <> <Link href="/account/plan" style={{ color: "inherit", fontWeight: 700 }}>{t("Открыть тариф →")}</Link></>}</p>}
       {message && (
         <p className={`${styles.notice} ${styles.success}`} role="status">{message}
-          {nextStageKey && accepted && <><br /><a className={styles.back} href={`/projects/${projectId}/stages/${nextStageKey}`}>{t("Перейти к следующему этапу →")}</a></>}
+          {nextStageKey && accepted && <><br /><Link className={styles.back} href={`/projects/${projectId}/stages/${nextStageKey}`}>{t("Перейти к следующему этапу →")}</Link></>}
         </p>
       )}
 
       {stage.status === "locked" && (
         <div className={`${styles.notice} ${styles.info}`}>
           {t("Этот этап откроется, когда будут приняты:")}{" "}{detail.inputs.filter((input) => !input.satisfied).map((input) => `«${input.title}»`).join(", ")}.
-          <br /><a className={styles.back} href={`/projects/${projectId}`}>{t("← К списку этапов")}</a>
+          <br /><Link className={styles.back} href={`/projects/${projectId}`}>{t("← К списку этапов")}</Link>
         </div>
       )}
 
@@ -508,7 +510,7 @@ export default function StagePage() {
       {(stage.requests?.outgoing ?? []).filter((item) => item.blocking).map((item) => (
         <p key={item.id} className={`${styles.notice} ${styles.warn}`} role="status">
           <strong>{t("Этап ждёт: ")}</strong>{t("{0} к этапу «{1}» — «{2}». Пока не ответят или не исправят, этап нельзя принять.", [item.kind === "question" ? t("вопрос") : t("запрос на изменение"), t(item.targetTitle), item.text.slice(0, 140)])}{" "}
-          <a href={`/projects/${projectId}/stages/${item.targetStageKey}`}>{t("Открыть «{0}»", [t(item.targetTitle)])}</a>
+          <Link href={`/projects/${projectId}/stages/${item.targetStageKey}`}>{t("Открыть «{0}»", [t(item.targetTitle)])}</Link>
         </p>
       ))}
       {(stage.requests?.incoming ?? []).some((item) => item.blocking && item.status === "open") && (
@@ -1039,7 +1041,7 @@ export default function StagePage() {
             {detail.inputs.map((input) => (
               <li key={input.key}>
                 <strong>{input.title}</strong>{input.satisfied ? t(" (версия {0}): {1}", [input.versionNumber, summarize(input.key, input.content)]) : t(" — ещё не принят")}
-                {!input.satisfied && <> · <a className={styles.back} href={`/projects/${projectId}/stages/${input.key}`}>{t("открыть")}</a></>}
+                {!input.satisfied && <> · <Link className={styles.back} href={`/projects/${projectId}/stages/${input.key}`}>{t("открыть")}</Link></>}
               </li>
             ))}
           </ul>
@@ -1119,13 +1121,13 @@ export default function StagePage() {
           {stage.status === "skipped" ? (
             <>
               <span className={styles.bottomText}>{t("Этап пропущен.")}</span>
-              {nextStageKey && <a className={styles.button} href={`/projects/${projectId}/stages/${nextStageKey}`}>{t("Дальше →")}</a>}
+              {nextStageKey && <Link className={styles.button} href={`/projects/${projectId}/stages/${nextStageKey}`}>{t("Дальше →")}</Link>}
               {stage.canReopen && <button className={styles.ghost} disabled={Boolean(busy)} onClick={reopen}>{t("Вернуться к этапу")}</button>}
             </>
           ) : accepted ? (
             <>
               <span className={styles.bottomText}>{t("Этап принят")}{detail.versions.find((version) => version.accepted) ? t(" (версия {0})", [detail.versions.find((version) => version.accepted)!.versionNumber]) : ""}.</span>
-              {nextStageKey && <a className={styles.button} href={`/projects/${projectId}/stages/${nextStageKey}`}>{t("Дальше →")}</a>}
+              {nextStageKey && <Link className={styles.button} href={`/projects/${projectId}/stages/${nextStageKey}`}>{t("Дальше →")}</Link>}
               {stage.canReopen && <button className={styles.ghost} disabled={Boolean(busy)} onClick={reopen}>{t("Изменить этап")}</button>}
             </>
           ) : dirty ? (

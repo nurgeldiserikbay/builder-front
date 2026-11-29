@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t, getLocale } from "@/lib/i18n";
 import LanguageSwitch from "../language-switch";
 import { useEffect, useState } from "react";
@@ -147,7 +149,7 @@ export default function LoginPage() {
 
   return <main className={styles.shell}>
     <aside className={styles.route} aria-hidden="true">
-      <a href="/" className={styles.brand}><span>B</span> BuildPath</a>
+      <Link href="/" className={styles.brand}><span>B</span> BuildPath</Link>
       <ol className={styles.stations}>
         <li className={styles.done}><b>{t("Идея и цель")}</b><small>{t("Что сайт должен делать")}</small></li>
         <li className={styles.done}><b>{t("Тексты и внешний вид")}</b><small>{t("ИИ предлагает, вы выбираете")}</small></li>
@@ -156,7 +158,7 @@ export default function LoginPage() {
       </ol>
       <p className={styles.routeNote}>{t("Можно остановиться на любом этапе и вернуться позже — с телефона или из Telegram.")}</p>
     </aside>
-    <a href="/" className={`${styles.brand} ${styles.brandMobile}`}><span>B</span> BuildPath</a>
+    <Link href="/" className={`${styles.brand} ${styles.brandMobile}`}><span>B</span> BuildPath</Link>
     <section className={styles.card}>
       <LanguageSwitch style={{ marginBottom: 16 }} />
       {challenge ? <>
@@ -201,7 +203,7 @@ export default function LoginPage() {
       <button className={styles.switch} onClick={() => { setMode(mode === "login" ? "register" : "login"); setMessage(""); setUnverified(false); }}>
         {mode === "login" ? t("Нет аккаунта? Зарегистрироваться") : t("Уже есть аккаунт? Войти")}
       </button>
-      <a className={styles.back} href="/">{t("← На главную")}</a>
+      <Link className={styles.back} href="/">{t("← На главную")}</Link>
       </>}
     </section>
   </main>;

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { dateLocale, t } from "@/lib/i18n";
@@ -80,7 +82,7 @@ export default function ProposalsPanel({ projectId, stageKey, aiReady, onDecided
     <section className={styles.card} aria-labelledby="stage-requests-title">
       <p id="stage-requests-title" className={styles.cardTitle}>{t("Запросы между этапами")}</p>
       {error && <p className={`${styles.notice} ${styles.error}`} role="alert">{error}</p>}
-      {result && <p className={`${styles.notice} ${styles.success}`} role="status">{result.text}{" "}<a href={`/projects/${projectId}/stages/${result.stageKey}`}>{t("Открыть этап")}</a></p>}
+      {result && <p className={`${styles.notice} ${styles.success}`} role="status">{result.text}{" "}<Link href={`/projects/${projectId}/stages/${result.stageKey}`}>{t("Открыть этап")}</Link></p>}
 
       {openIncoming.length > 0 && <p className={styles.small} style={{ margin: "0 0 6px", fontWeight: 600 }}>{stageKey ? t("К этому этапу от следующих") : t("Ждут ответа")}</p>}
       {openIncoming.map((item) => (

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 // «Развитие»: one list of what comes next. It fills itself from what the project already postponed (ТЗ functions «позже»,
 // suggestions «потом», the owner's open remarks) and takes people's feedback and the owner's ideas. Chosen items start
 // the next version: the ТЗ opens again with them listed on its page.
@@ -294,7 +296,7 @@ export default function Growth({ projectId, app = false }: { projectId: string; 
         <h2 id="growth-title" className={styles.h2}>{t("Что дальше")}</h2>
         <p className={styles.small}>{t("Сюда сами попадают функции, отложенные в ТЗ, предложения «потом» и ваши замечания к сценариям. Добавляйте отзывы людей и свои идеи, отметьте нужное и начните новую версию — откроется ТЗ, и только затронутые этапы придётся обновить.")}</p>
         {error && <p className={`${styles.notice} ${styles.error}`} role="alert">{error}</p>}
-        {started && <p className={`${styles.notice} ${styles.success}`} role="status">{t("Версия {0} начата. ТЗ снова открыто — выбранное показано на его странице.", [started])} <a href={`/projects/${projectId}/stages/features`}>{t("Открыть ТЗ")}</a></p>}
+        {started && <p className={`${styles.notice} ${styles.success}`} role="status">{t("Версия {0} начата. ТЗ снова открыто — выбранное показано на его странице.", [started])} <Link href={`/projects/${projectId}/stages/features`}>{t("Открыть ТЗ")}</Link></p>}
 
         {open.length === 0 ? <p>{t("Пока пусто. Когда появятся отзывы или идеи, запишите их здесь.")}</p> : (
           <ul style={{ listStyle: "none", padding: 0, margin: "8px 0 0", display: "grid", gap: 12 }}>
@@ -334,7 +336,7 @@ export default function Growth({ projectId, app = false }: { projectId: string; 
         <section className={styles.card} aria-labelledby="growth-next">
           <p id="growth-next" className={styles.cardTitle} style={{ margin: 0 }}>{t("В работе — версия {0}", [next[0].version ?? data.currentVersion])}</p>
           <ul className={styles.list}>{next.map((item) => <li key={item.id}>{item.title}{data.canEdit && <> {" "}<button type="button" className={styles.linkButton} disabled={busy} onClick={() => setStatus(item, "done")}>{t("готово")}</button></>}</li>)}</ul>
-          <a className={styles.secondary} href={`/projects/${projectId}/stages/features`}>{t("Открыть ТЗ")}</a>
+          <Link className={styles.secondary} href={`/projects/${projectId}/stages/features`}>{t("Открыть ТЗ")}</Link>
         </section>
       )}
 

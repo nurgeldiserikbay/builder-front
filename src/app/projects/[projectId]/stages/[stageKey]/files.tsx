@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t, dateLocale } from "@/lib/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { explainError, stageFiles, type StageFiles } from "@/lib/journey";
@@ -62,7 +64,7 @@ export default function StageFilesPanel({ projectId, stageKey }: { projectId: st
                 {file.canDownload !== false
                   ? <button type="button" className={styles.ghost} onClick={() => void stageFiles.download(projectId, stageKey, file).catch((caught) => setError(explainError(caught)))}>{t("Скачать")}</button>
                   : <span className={styles.small}>{t("Скачивание не разрешено владельцем")}</span>}
-                {file.canAnalyze && <a className={styles.ghost} href={`/projects/${projectId}/analysis?file=${file.id}`}>{t("Разобрать")}</a>}
+                {file.canAnalyze && <Link className={styles.ghost} href={`/projects/${projectId}/analysis?file=${file.id}`}>{t("Разобрать")}</Link>}
                 {file.canDelete && <button type="button" className={styles.ghost} disabled={busy} onClick={() => void remove(file.id, file.name)}>{t("Удалить")}</button>}
               </div>
             </li>

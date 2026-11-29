@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t } from "@/lib/i18n";
 import { statusTone, type JourneyStage } from "@/lib/journey";
 import styles from "../journey.module.css";
@@ -64,14 +66,14 @@ export default function ProjectMap({ projectId, stages, aiOn }: { projectId: str
               const waiting = stage.inputs.filter((input) => !input.satisfied).map((input) => input.title);
               const version = stage.acceptedVersionNumber ?? stage.currentVersionNumber;
               return (
-                <a key={stage.key} role="listitem" href={`/projects/${projectId}/stages/${stage.key}`} aria-disabled={locked}
+                <Link key={stage.key} role="listitem" href={`/projects/${projectId}/stages/${stage.key}`} aria-disabled={locked}
                   className={`${styles.mapNode} ${styles[tone]} ${stage.needsYou ? styles.mapNodeAttention : ""}`}>
                   {stage.needsYou && <span className={styles.mapBadge}>{stage.needsYou}</span>}
                   {stage.contract && <span className={styles.mapContract}>{t("Контракт")}</span>}
                   <strong className={styles.mapTitle}>{stage.title}</strong>
                   <span className={`${styles.chip} ${styles[tone]}`}>{stage.statusLabel}{version ? t(" · версия {0}", [version]) : ""}</span>
                   <span className={styles.mapWho}>{locked && waiting.length ? t("Откроется после: {0}", [waiting.join(", ")]) : who(stage, aiOn)}</span>
-                </a>
+                </Link>
               );
             })}
           </div>

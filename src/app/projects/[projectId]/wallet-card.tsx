@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t, dateLocale } from "@/lib/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, api } from "@/lib/api";
@@ -115,7 +117,7 @@ export default function WalletCard({ projectId }: { projectId: string }) {
               <div>{new Date(item.createdAt).toLocaleDateString(dateLocale())}: <strong>{formatTenge(item.amount)}</strong> — {statusText[item.status]}{refundState(item) ? `, ${refundState(item)}` : ""}</div>
               {item.status === "paid" && (
                 <div className={styles.row} style={{ flexWrap: "wrap", gap: 6, marginTop: 4 }}>
-                  <a className={styles.ghost} href={`/projects/${projectId}/receipts/top-up/${item.id}`}>{t("Квитанция")}</a>
+                  <Link className={styles.ghost} href={`/projects/${projectId}/receipts/top-up/${item.id}`}>{t("Квитанция")}</Link>
                   {item.refundStatus === "requested" && <button className={styles.ghost} disabled={busy} onClick={() => void cancelRefund(item.id)}>{t("Отменить заявку")}</button>}
                   {item.refundable > 0 && refundFor !== item.id && <button className={styles.ghost} disabled={busy} onClick={() => { setRefundFor(item.id); setRefundAmount(String(Math.floor(item.refundable))); setRefundReason(""); }}>{t("Вернуть деньги")}</button>}
                 </div>

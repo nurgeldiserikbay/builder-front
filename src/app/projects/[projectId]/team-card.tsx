@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t, dateLocale } from "@/lib/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
@@ -59,7 +61,7 @@ export default function TeamCard({ projectId }: { projectId: string }) {
         <p className={styles.kicker}>{t("Команда")}</p>
         <h2 id="team-title" className={styles.h2}>{t("Кто работает над проектом")}</h2>
         <p className={styles.small} style={{ margin: "0 0 12px" }}>{t("Участники команды видят весь проект в пределах своей роли. Специалисты, приглашённые на один этап, сюда не входят — они видны на своём этапе.")}</p>
-        {error && <p className={`${styles.notice} ${styles.error}`} role="alert">{error}{isPlanMessage(error) && <> <a href="/account/plan" style={{ color: "inherit", fontWeight: 700 }}>{t("Открыть тариф →")}</a></>}</p>}
+        {error && <p className={`${styles.notice} ${styles.error}`} role="alert">{error}{isPlanMessage(error) && <> <Link href="/account/plan" style={{ color: "inherit", fontWeight: 700 }}>{t("Открыть тариф →")}</Link></>}</p>}
         {warning && <p className={`${styles.notice} ${styles.warn}`} role="status">{warning}</p>}
         <ul className={styles.list} style={{ listStyle: "none", padding: 0, display: "grid", gap: 10 }}>
           {team.members.map((member) => (

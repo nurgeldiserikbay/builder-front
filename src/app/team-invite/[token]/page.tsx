@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -65,7 +67,7 @@ export default function TeamInvitePage() {
             {!unavailable && (signedIn === false ? (
               <section className={styles.card}>
                 <p style={{ margin: "0 0 10px" }}>{t("Войдите или зарегистрируйтесь с той почтой, на которую пришло приглашение, затем вернитесь по этой же ссылке.")}</p>
-                <a className={`${styles.button} ${styles.block}`} href={loginHref}>{t("Войти или зарегистрироваться")}</a>
+                <Link className={`${styles.button} ${styles.block}`} href={loginHref}>{t("Войти или зарегистрироваться")}</Link>
               </section>
             ) : (
               <button className={`${styles.button} ${styles.block}`} disabled={busy || signedIn === null} onClick={accept}>{busy ? t("Подключаем…") : t("Присоединиться к команде")}</button>

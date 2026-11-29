@@ -23,3 +23,9 @@ function walk(dir) {
 walk(path.join(root, 'src'));
 if (missing.size) { console.error(`Missing English for ${missing.size} texts:\n${[...missing].join('\n')}`); process.exit(1); }
 console.log(`English dictionary covers all texts (${Object.keys(en).length} entries).`);
+// The other languages fall back to English (Kazakh to Russian) text by text, so a gap is reported, not failed.
+for (const file of fs.readdirSync(path.join(root, 'src/i18n')).filter((name) => name.endsWith('.json') && name !== 'en.json').sort()) {
+  const texts = JSON.parse(fs.readFileSync(path.join(root, 'src/i18n', file), 'utf8'));
+  const done = Object.keys(en).filter((key) => key in texts).length;
+  console.log(`${file.replace('.json', '')}: ${done}/${Object.keys(en).length} translated${done < Object.keys(en).length ? ' — run npm run i18n:translate' : ''}`);
+}

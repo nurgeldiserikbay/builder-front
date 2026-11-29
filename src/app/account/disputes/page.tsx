@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t, dateLocale } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -55,13 +57,13 @@ export default function DisputesPage() {
           </section>
         )}
         {rows?.map((row) => (
-          <a key={row.id} href={`/projects/${row.projectId}/stages/${row.stageKey}`} className={styles.card} style={{ display: "block", color: "inherit", textDecoration: "none" }}>
+          <Link key={row.id} href={`/projects/${row.projectId}/stages/${row.stageKey}`} className={styles.card} style={{ display: "block", color: "inherit", textDecoration: "none" }}>
             <div className={styles.row} style={{ justifyContent: "space-between" }}>
               <strong>{row.projectName} · {t(row.stageTitle)}</strong>
               <span className={`${styles.chip} ${row.status === "open" ? styles.attention : styles.closed}`}>{statusLabels[row.status]}</span>
             </div>
             <p className={styles.small} style={{ margin: "6px 0 0" }}>{row.side === "owner" ? t("Вы — владелец проекта") : t("Вы — специалист")} · {new Date(row.createdAt).toLocaleDateString(dateLocale())}</p>
-          </a>
+          </Link>
         ))}
       </main>
     </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t, dateLocale } from "@/lib/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
@@ -54,7 +56,7 @@ export default function PublishCard({ projectId, onChange }: { projectId: string
     });
   }
 
-  if (!state) return error ? <p className={`${styles.notice} ${styles.error}`}>{error}{isPlanMessage(error) && <> <a href="/account/plan" style={{ color: "inherit", fontWeight: 700 }}>{t("Открыть тариф →")}</a></>}</p> : null;
+  if (!state) return error ? <p className={`${styles.notice} ${styles.error}`}>{error}{isPlanMessage(error) && <> <Link href="/account/plan" style={{ color: "inherit", fontWeight: 700 }}>{t("Открыть тариф →")}</Link></>}</p> : null;
   const live = state.publication?.status === "live";
   const suffix = `.${state.baseDomain}`;
   const showChannels = Boolean(state.publication || state.acceptedBuild?.hasForm);
@@ -63,11 +65,11 @@ export default function PublishCard({ projectId, onChange }: { projectId: string
     <section className={styles.card} aria-labelledby="publish-title">
       <p className={styles.kicker}>{t("Публикация")}</p>
       <h2 id="publish-title" className={styles.h2}>{live ? t("Сайт работает в интернете") : t("Опубликовать сайт")}</h2>
-      {error && <p className={`${styles.notice} ${styles.error}`} role="alert">{error}{isPlanMessage(error) && <> <a href="/account/plan" style={{ color: "inherit", fontWeight: 700 }}>{t("Открыть тариф →")}</a></>}</p>}
+      {error && <p className={`${styles.notice} ${styles.error}`} role="alert">{error}{isPlanMessage(error) && <> <Link href="/account/plan" style={{ color: "inherit", fontWeight: 700 }}>{t("Открыть тариф →")}</Link></>}</p>}
       {message && <p className={`${styles.notice} ${styles.success}`} role="status">{message}</p>}
 
       {!state.acceptedBuild && !state.publication && (
-        <p style={{ margin: 0 }}>{t("Опубликовать сайт можно после того, как вы примете этап «Сборка и проверка».")}{" "}<a className={styles.back} href={`/projects/${projectId}/stages/build`}>{t("Открыть этап →")}</a></p>
+        <p style={{ margin: 0 }}>{t("Опубликовать сайт можно после того, как вы примете этап «Сборка и проверка».")}{" "}<Link className={styles.back} href={`/projects/${projectId}/stages/build`}>{t("Открыть этап →")}</Link></p>
       )}
 
       {live && state.publication && (
@@ -78,8 +80,8 @@ export default function PublishCard({ projectId, onChange }: { projectId: string
             <button className={styles.ghost} onClick={() => { void navigator.clipboard?.writeText(state.publication!.url); setMessage(t("Ссылка скопирована — можно отправить клиентам.")); }}>{t("Скопировать ссылку")}</button>
           </div>
           {state.publication.domain?.status === "active" && state.publication.domain.url && <p style={{ margin: "0 0 10px" }}>{t("Свой домен:")}{" "}<a href={state.publication.domain.url} target="_blank" rel="noopener" style={{ color: "var(--brand-ink)", fontWeight: 700, wordBreak: "break-all" }}>{state.publication.domain.display}</a></p>}
-          {state.publication.domain && state.publication.domain.status !== "active" && <p className={`${styles.notice} ${styles.warn}`}>{t("Домен")}{" "}{state.publication.domain.display}{" "}{t("ещё не подключён: нужно добавить запись у регистратора.")}{" "}<a href={`/projects/${projectId}/choices/domain`}>{t("Продолжить →")}</a></p>}
-          <p className={styles.small} style={{ margin: "0 0 10px" }}>{t("Опубликована сборка версии")}{" "}{state.publication.publishedVersionNumber}.{!state.publication.domain && state.domainsAvailable && <> <a href={`/projects/${projectId}/choices/domain`}>{t("Подключить свой домен →")}</a></>}</p>
+          {state.publication.domain && state.publication.domain.status !== "active" && <p className={`${styles.notice} ${styles.warn}`}>{t("Домен")}{" "}{state.publication.domain.display}{" "}{t("ещё не подключён: нужно добавить запись у регистратора.")}{" "}<Link href={`/projects/${projectId}/choices/domain`}>{t("Продолжить →")}</Link></p>}
+          <p className={styles.small} style={{ margin: "0 0 10px" }}>{t("Опубликована сборка версии")}{" "}{state.publication.publishedVersionNumber}.{!state.publication.domain && state.domainsAvailable && <> <Link href={`/projects/${projectId}/choices/domain`}>{t("Подключить свой домен →")}</Link></>}</p>
           {state.outdated && state.canManage && (
             <div className={`${styles.notice} ${styles.warn}`}>
               {state.rolledBack
@@ -101,7 +103,7 @@ export default function PublishCard({ projectId, onChange }: { projectId: string
       {state.acceptedBuild && state.acceptedBuild.quality?.status !== "passed" && state.canManage && (
         <p className={`${styles.notice} ${styles.warn}`}>
           {state.acceptedBuild.quality ? state.acceptedBuild.quality.summary : t("Принятая сборка сделана до проверки качества. Соберите сайт заново на этапе «Сборка» — без проверки его нельзя опубликовать.")}
-          {" "}<a href={`/projects/${projectId}/stages/build`} style={{ color: "inherit", fontWeight: 700 }}>{t("Открыть сборку →")}</a>
+          {" "}<Link href={`/projects/${projectId}/stages/build`} style={{ color: "inherit", fontWeight: 700 }}>{t("Открыть сборку →")}</Link>
         </p>
       )}
       {state.acceptedBuild?.quality?.status === "passed" && (
@@ -170,7 +172,7 @@ export default function PublishCard({ projectId, onChange }: { projectId: string
               ? state.publication && <label style={{ display: "flex", gap: 8, alignItems: "center", minHeight: 40 }}><input type="checkbox" checked={state.publication.notifyEmail} disabled={Boolean(busy)} onChange={(event) => void setChannels({ notifyEmail: event.target.checked })} />{" "}{t("Присылать на")}{" "}{state.channels.email.address}</label>
               : <span className={styles.small}>{t("Отправка писем пока не настроена на платформе.")}</span>}
           </div>
-          <p className={styles.small}>{t("Все заявки также сохраняются в проекте.")}{" "}<a className={styles.back} href={`/projects/${projectId}/leads`}>{t("Заявки (")}{state.leadsCount}) →</a></p>
+          <p className={styles.small}>{t("Все заявки также сохраняются в проекте.")}{" "}<Link className={styles.back} href={`/projects/${projectId}/leads`}>{t("Заявки (")}{state.leadsCount}) →</Link></p>
           {state.publication && (
             <div style={{ marginTop: 10 }}>
               <label style={{ display: "flex", gap: 8, alignItems: "flex-start", minHeight: 40 }}>

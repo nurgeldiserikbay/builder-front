@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -58,7 +60,7 @@ export default function ConsentGate() {
         <p className={styles.small}>{info.statement}</p>
         {error && <p className={`${styles.notice} ${styles.error}`} role="alert">{error}</p>}
         <button className={styles.button} onClick={accept} disabled={busy}>{busy ? t("Сохраняем…") : t("Принимаю")}</button>
-        <p className={styles.small} style={{ marginBottom: 0, marginTop: 14 }}>{firstTime ? t("Не согласны? Аккаунт можно") : t("Не согласны? Вы можете")}{" "}<a href="/account">{t("удалить аккаунт")}</a>.</p>
+        <p className={styles.small} style={{ marginBottom: 0, marginTop: 14 }}>{firstTime ? t("Не согласны? Аккаунт можно") : t("Не согласны? Вы можете")}{" "}<Link href="/account">{t("удалить аккаунт")}</Link>.</p>
       </div>
     </div>
   );

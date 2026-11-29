@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { t } from "@/lib/i18n";
@@ -20,9 +22,9 @@ export default function StageRoute({ projectId, stageKey }: { projectId: string;
       <ol>
         {stages.map((item, position) => (
           <li key={item.key} className={`${styles[statusTone[item.status]]} ${position === index ? styles.routeHere : ""}`}>
-            <a href={`/projects/${projectId}/stages/${item.key}`} aria-current={position === index ? "step" : undefined} title={`${item.title} — ${item.statusLabel}`}>
+            <Link href={`/projects/${projectId}/stages/${item.key}`} aria-current={position === index ? "step" : undefined} title={`${item.title} — ${item.statusLabel}`}>
               <span className={styles.srOnly}>{item.title}: {item.statusLabel}</span>
-            </a>
+            </Link>
           </li>
         ))}
       </ol>

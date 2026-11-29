@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t, dateLocale } from "@/lib/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -160,7 +162,7 @@ export default function AnalysisPage() {
 
         {list && list.runs.length === 0 && <p className={styles.small}>{t("Разборов ещё не было.")}</p>}
         {list?.canAddRoute && <RouteCard projectId={projectId} />}
-        {list?.project.analysisOnly && <p className={styles.small}>{t("Нужно проверить опубликованный сайт — скорость, доступность, соответствие ТЗ и дизайну? Это делает")}{" "}<a href="/review">{t("«Сверка сайта»")}</a>.</p>}
+        {list?.project.analysisOnly && <p className={styles.small}>{t("Нужно проверить опубликованный сайт — скорость, доступность, соответствие ТЗ и дизайну? Это делает")}{" "}<Link href="/review">{t("«Сверка сайта»")}</Link>.</p>}
         {list && list.runs.length > 0 && (
           <section aria-labelledby="runs-title">
             <h2 id="runs-title" className={styles.h2}>{t("Разборы")}</h2>
@@ -236,7 +238,7 @@ function ReportView({ report, projectId, runId, stages }: { report: Report; proj
             <p style={{ margin: "2px 0" }}>{finding.explanation}</p>
             <p className={styles.small} style={{ margin: "2px 0" }}><strong>{t("Что сделать:")}</strong> {finding.remediation}</p>
             {stages.length > 0 && (added[finding.id]
-              ? <p className={styles.small} style={{ margin: "4px 0" }}>✓ {t("Добавлено в замечания этапа")} <a href={`/projects/${projectId}/stages/${added[finding.id]!.stageKey}`}>«{added[finding.id]!.stageTitle}»</a></p>
+              ? <p className={styles.small} style={{ margin: "4px 0" }}>✓ {t("Добавлено в замечания этапа")} <Link href={`/projects/${projectId}/stages/${added[finding.id]!.stageKey}`}>«{added[finding.id]!.stageTitle}»</Link></p>
               : (
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", margin: "4px 0" }}>
                   <select className={styles.select} style={{ flex: "1 1 160px", minHeight: 40 }} aria-label={t("Этап для замечания")} value={stageFor[finding.id] ?? finding.suggestedStageKey ?? stages[0]!.key} onChange={(event) => setStageFor((current) => ({ ...current, [finding.id]: event.target.value }))}>
@@ -337,7 +339,7 @@ function BriefCompare({ projectId, runId }: { projectId: string; runId: string }
       {items.map((item) => (
         <li key={item.paragraph} style={{ marginBottom: 6 }}>
           <span aria-hidden="true">{mark[item.status]}</span> {item.text}
-          <br /><span className={styles.small}>{t("абзац {0}", [item.paragraph])} · {label[item.status]}{item.stage ? <> · <a href={`/projects/${projectId}/stages/${item.stage.key}`}>«{item.stage.title}»</a></> : null}</span>
+          <br /><span className={styles.small}>{t("абзац {0}", [item.paragraph])} · {label[item.status]}{item.stage ? <> · <Link href={`/projects/${projectId}/stages/${item.stage.key}`}>«{item.stage.title}»</Link></> : null}</span>
         </li>
       ))}
     </ul>

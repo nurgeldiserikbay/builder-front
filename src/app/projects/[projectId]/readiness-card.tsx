@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 // «Готов ли бизнес принимать клиентов?»: before the site goes live, what is ready and what is worth doing — with a link
 // to where each point is fixed. Only the build blocks publication; the rest is advice, the owner decides.
 import { useCallback, useEffect, useState } from "react";
@@ -46,7 +48,7 @@ export default function ReadinessCard({ projectId, canManage }: { projectId: str
             <span>
               <strong style={{ display: "block" }}>{check.title}</strong>
               <span className={styles.small}>{check.text}</span>
-              {check.fix && "stageKey" in check.fix && <>{" "}<a href={`/projects/${projectId}/stages/${check.fix.stageKey}`}>{t("Исправить →")}</a></>}
+              {check.fix && "stageKey" in check.fix && <>{" "}<Link href={`/projects/${projectId}/stages/${check.fix.stageKey}`}>{t("Исправить →")}</Link></>}
               {check.fix && "publication" in check.fix && check.fix.publication === "channels" && <>{" "}<a href="#lead-channels">{t("Настроить уведомления →")}</a></>}
             </span>
           </li>

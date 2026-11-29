@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
@@ -23,7 +25,7 @@ export default function LegalPage() {
 
   return (
     <div className={styles.shell}>
-      <AppHeader minimal extra={<a className={styles.back} href={key === "terms" ? "/legal/privacy" : "/legal/terms"}>{key === "terms" ? t("Политика конфиденциальности") : t("Оферта")}</a>} />
+      <AppHeader minimal extra={<Link className={styles.back} href={key === "terms" ? "/legal/privacy" : "/legal/terms"}>{key === "terms" ? t("Политика конфиденциальности") : t("Оферта")}</Link>} />
       <main className={`${styles.container} ${styles.legal}`}>
         {error && <p className={`${styles.notice} ${styles.error}`} role="alert">{error}</p>}
         {!doc && !error && <p className={styles.muted}>{t("Загружаем…")}</p>}

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -94,12 +96,12 @@ export default function SpecialistProfilePage() {
         <p className={styles.kicker}>{t("Каталог специалистов")}</p>
         <h1 className={styles.h1}>{t("Ваша карточка")}</h1>
         <p className={styles.muted} style={{ marginTop: 0 }}>{t("По карточке владельцы проектов находят вас и приглашают на этап. Почту в каталоге никто не видит — её узнает только тот, кто вас пригласит.")}</p>
-        <p className={styles.small} style={{ marginTop: -6 }}>{t("Этапы, время, начисления и выплаты —")}{" "}<a className={styles.linkButton} href="/work">{t("в разделе «Моя работа»")}</a>.</p>
+        <p className={styles.small} style={{ marginTop: -6 }}>{t("Этапы, время, начисления и выплаты —")}{" "}<Link className={styles.linkButton} href="/work">{t("в разделе «Моя работа»")}</Link>.</p>
         {error && <p className={`${styles.notice} ${styles.error}`} role="alert">{error}</p>}
-        {saved && <p className={`${styles.notice} ${styles.success}`} role="status">{saved}{data?.profile && <> <a href={`/specialists/${data.profile.id}`} style={{ color: "inherit", fontWeight: 700 }}>{t("Посмотреть →")}</a></>}</p>}
+        {saved && <p className={`${styles.notice} ${styles.success}`} role="status">{saved}{data?.profile && <> <Link href={`/specialists/${data.profile.id}`} style={{ color: "inherit", fontWeight: 700 }}>{t("Посмотреть →")}</Link></>}</p>}
         {!data && !error && <p className={styles.muted}>{t("Загружаем…")}</p>}
         {data?.profile?.blocked && <p className={`${styles.notice} ${styles.error}`} role="alert">{t("Поддержка скрыла карточку из каталога: {0}", [data.profile.blocked.reason ?? ""])}{" "}{t("Исправьте её и сохраните без публикации; опубликовать снова можно после проверки поддержкой — напишите ей.")}</p>}
-        {data?.profile && !saved && <p><a href={`/specialists/${data.profile.id}`}>{t("Моя карточка и отзывы →")}</a></p>}
+        {data?.profile && !saved && <p><Link href={`/specialists/${data.profile.id}`}>{t("Моя карточка и отзывы →")}</Link></p>}
         {data && (
           <form onSubmit={(event) => { event.preventDefault(); void save(true); }}>
             <label className={styles.field}>

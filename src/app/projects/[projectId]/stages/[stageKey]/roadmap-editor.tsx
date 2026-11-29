@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { t } from "@/lib/i18n";
@@ -419,7 +421,7 @@ function ModuleAgent({ projectId, module, running, canEdit, testPlanApproved, on
     <div style={{ margin: "0 0 10px" }}>
       {module.agent && (
         <p className={styles.small} style={{ margin: "0 0 6px" }}>
-          {t("ИИ-агент")}: {labels[module.agent.status] ?? module.agent.status} · <a href={`/projects/${projectId}/stages/m_${module.key}`}>{t("этап модуля")}</a>
+          {t("ИИ-агент")}: {labels[module.agent.status] ?? module.agent.status} · <Link href={`/projects/${projectId}/stages/m_${module.key}`}>{t("этап модуля")}</Link>
         </p>
       )}
       {canEdit && !(module.agent && ["queued", "running"].includes(module.agent.status)) && (

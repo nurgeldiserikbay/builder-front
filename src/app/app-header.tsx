@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t } from "@/lib/i18n";
 import { api } from "@/lib/api";
 import { usePathname, useRouter } from "next/navigation";
@@ -99,21 +101,21 @@ export default function AppHeader({ back, title, minimal = false, extra }: {
   ];
   const aiUsage = frame?.plan?.usage.find((item) => item.key === "aiPerMonth") ?? null;
   const link = (item: { href: string; label: string; active: boolean; icon: keyof typeof icons; count?: number; dot?: boolean; mobileHide?: boolean }) => (
-    <a key={item.href} href={item.href} className={`${styles.navLink} ${item.mobileHide ? styles.navMobileHide : ""}`} aria-current={item.active ? "page" : undefined}>
+    <Link key={item.href} href={item.href} className={`${styles.navLink} ${item.mobileHide ? styles.navMobileHide : ""}`} aria-current={item.active ? "page" : undefined}>
       <Icon name={item.icon} />
       <span>{item.label}</span>
       {item.count ? <span className={styles.navCount} aria-label={t("ждут решения: {0}", [item.count])}>{item.count}</span>
         : item.dot ? <span className={styles.navDot} aria-label={t("есть новые обновления")} /> : null}
-    </a>
+    </Link>
   );
 
   return (
     <header className={styles.top}>
       <div className={styles.topInner}>
-        <a className={styles.brand} href={minimal ? "/" : "/projects"}>
+        <Link className={styles.brand} href={minimal ? "/" : "/projects"}>
           <span aria-hidden="true">B</span>
           <span className={styles.brandText}>BuildPath{!minimal && frame?.workspace && <small>{frame.workspace.name === "My workspace" ? t("Моё пространство") : frame.workspace.name}</small>}</span>
-        </a>
+        </Link>
         {!minimal && (
           <>
             <button type="button" className={styles.search} onClick={() => setPalette(true)}>
@@ -131,7 +133,7 @@ export default function AppHeader({ back, title, minimal = false, extra }: {
             </nav>
             <div className={styles.railFoot}>
               {frame?.plan && (
-                <a className={styles.usage} href="/account/plan">
+                <Link className={styles.usage} href="/account/plan">
                   <span><b>{t("Тариф «{0}»", [frame.plan.plan.title])}</b></span>
                   {aiUsage && aiUsage.limit > 0 && (
                     <>
@@ -139,13 +141,13 @@ export default function AppHeader({ back, title, minimal = false, extra }: {
                       <span className={styles.usageBar}><span style={{ width: `${Math.min(100, Math.round((aiUsage.used / aiUsage.limit) * 100))}%` }} /></span>
                     </>
                   )}
-                </a>
+                </Link>
               )}
               {frame?.me && (
-                <a className={styles.me} href="/account">
+                <Link className={styles.me} href="/account">
                   <span className={styles.avatar} aria-hidden="true">{initials(frame.me)}</span>
                   <span className={styles.meText}><b>{frame.me.name || frame.me.email}</b>{frame.me.name && <small>{frame.me.email}</small>}</span>
-                </a>
+                </Link>
               )}
             </div>
           </>
@@ -156,7 +158,7 @@ export default function AppHeader({ back, title, minimal = false, extra }: {
       {(back || title) && (
         <div className={styles.crumbs}>
           <div className={styles.crumbsInner}>
-            {back && <a className={styles.back} href={back.href}>{back.label}</a>}
+            {back && <Link className={styles.back} href={back.href}>{back.label}</Link>}
             {back && title && <span className={styles.crumbSep} aria-hidden="true">/</span>}
             {title && <span className={styles.topTitle}>{title}</span>}
           </div>
@@ -218,10 +220,10 @@ function CommandPalette({ projects, onClose }: { projects: ProjectRow[]; onClose
             {items.map((item, position) => (
               <li key={`${item.group}-${item.href}-${item.label}`}>
                 {(position === 0 || items[position - 1]!.group !== item.group) && <div className={styles.paletteGroup}>{item.group}</div>}
-                <a className={styles.paletteItem} href={item.href} role="option" aria-selected={position === index}
+                <Link className={styles.paletteItem} href={item.href} role="option" aria-selected={position === index}
                   onMouseEnter={() => setIndex(position)} onClick={(event) => { event.preventDefault(); go(item.href); }}>
                   <span>{item.label}</span>{item.hint && <small>{item.hint}</small>}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

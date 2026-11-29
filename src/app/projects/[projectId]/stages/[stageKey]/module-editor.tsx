@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 // A module of the accepted plan as its own stage (PRODUCT_LIFECYCLE §4.9): what the module is, what it rests on, its tasks
 // and cases as they stand now, the AI agent for this module, and the lead's words for the acceptance. Readiness comes from
 // the cases and the platform's checks; the owner accepts the stage as any other.
@@ -65,7 +67,7 @@ export function ModuleEditor({ projectId, value, onChange, options, disabled }: 
           <p className={styles.small} style={{ margin: "10px 0 0" }}>
             {t("Опирается на:")}{" "}
             {options.dependsOn.map((item, index) => (
-              <span key={item.key}>{index ? ", " : ""}{item.stageKey ? <a href={`/projects/${projectId}/stages/${item.stageKey}`}>{item.name}</a> : item.name}{item.status === "approved" ? t(" (принят)") : ""}</span>
+              <span key={item.key}>{index ? ", " : ""}{item.stageKey ? <Link href={`/projects/${projectId}/stages/${item.stageKey}`}>{item.name}</Link> : item.name}{item.status === "approved" ? t(" (принят)") : ""}</span>
             ))}
             {". "}{t("Их контракты зафиксированы, код этих модулей отсюда не меняется.")}
           </p>
@@ -73,7 +75,7 @@ export function ModuleEditor({ projectId, value, onChange, options, disabled }: 
         {options.usedBy.length > 0 && (
           <p className={styles.small} style={{ margin: "6px 0 0" }}>
             {t("На него опираются:")}{" "}
-            {options.usedBy.map((item, index) => <span key={item.key}>{index ? ", " : ""}{item.stageKey ? <a href={`/projects/${projectId}/stages/${item.stageKey}`}>{item.name}</a> : item.name}</span>)}
+            {options.usedBy.map((item, index) => <span key={item.key}>{index ? ", " : ""}{item.stageKey ? <Link href={`/projects/${projectId}/stages/${item.stageKey}`}>{item.name}</Link> : item.name}</span>)}
           </p>
         )}
       </section>
@@ -82,7 +84,7 @@ export function ModuleEditor({ projectId, value, onChange, options, disabled }: 
 
       <section className={styles.card} aria-labelledby="module-tasks">
         <p id="module-tasks" className={styles.cardTitle} style={{ margin: 0 }}>{t("Задачи: готово {0} из {1}", [done, facts.tasks.length])}</p>
-        <p className={styles.small} style={{ margin: "4px 0 8px" }}>{t("Задача готова, когда её кейсы проходят. Статусы, исполнителей и сроки задач меняют в «Плане реализации».")}{" "}<a href={`/projects/${projectId}/stages/roadmap`}>{t("Открыть план")}</a></p>
+        <p className={styles.small} style={{ margin: "4px 0 8px" }}>{t("Задача готова, когда её кейсы проходят. Статусы, исполнителей и сроки задач меняют в «Плане реализации».")}{" "}<Link href={`/projects/${projectId}/stages/roadmap`}>{t("Открыть план")}</Link></p>
         <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 8 }}>
           {facts.tasks.map((task) => (
             <li key={task.key} style={{ borderTop: "1px solid var(--line)", paddingTop: 8 }}>
@@ -111,7 +113,7 @@ export function ModuleEditor({ projectId, value, onChange, options, disabled }: 
             ))}
           </ul>
         )}
-        <p className={styles.small} style={{ margin: "8px 0 0" }}><a href={`/projects/${projectId}/stages/testplan`}>{t("Открыть план проверки")}</a>{" "}{t("— там отмечают кейсы, которые проверяют люди.")}</p>
+        <p className={styles.small} style={{ margin: "8px 0 0" }}><Link href={`/projects/${projectId}/stages/testplan`}>{t("Открыть план проверки")}</Link>{" "}{t("— там отмечают кейсы, которые проверяют люди.")}</p>
       </section>
 
       {(facts.contract?.length ?? 0) > 0 && (
@@ -180,7 +182,7 @@ function ModuleAgentCard({ projectId, moduleKey }: { projectId: string; moduleKe
             <p style={{ margin: "6px 0" }}>
               {labels[state.latest.status] ?? state.latest.statusLabel}
               <span className={styles.small}> · {new Date(state.latest.createdAt).toLocaleString()}</span>
-              {" · "}<a href={`/projects/${projectId}/stages/handoff`}>{t("ход, код и предпросмотр")}</a>
+              {" · "}<Link href={`/projects/${projectId}/stages/handoff`}>{t("ход, код и предпросмотр")}</Link>
             </p>
           ) : <p className={styles.small} style={{ margin: "6px 0" }}>{t("Агент этот модуль ещё не делал. Задачу ему напишет платформа: модуль, на что он опирается, его задачи, операции API и кейсы, которые должны пройти.")}</p>}
           {state.branch && <BranchView branch={state.branch} mainVersion={state.mainLine?.version ?? 0} />}

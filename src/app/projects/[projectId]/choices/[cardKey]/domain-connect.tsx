@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t, dateLocale } from "@/lib/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
@@ -32,7 +34,7 @@ export function DomainConnect({ projectId, canDecide, onChange }: { projectId: s
 
   if (!state) return error ? <p className={`${styles.notice} ${styles.error}`}>{error}</p> : null;
   if (!state.domainsAvailable) return <p className={`${styles.notice} ${styles.info}`}>{t("Свои домены пока не подключаются на этом сервере BuildPath. Сайт работает по адресу BuildPath.")}</p>;
-  if (!state.publication) return <p className={`${styles.notice} ${styles.info}`}>{t("Сначала опубликуйте сайт на BuildPath — домен подключается к опубликованному сайту.")}{" "}<a href={`/projects/${projectId}#publish-title`}>{t("Открыть публикацию →")}</a></p>;
+  if (!state.publication) return <p className={`${styles.notice} ${styles.info}`}>{t("Сначала опубликуйте сайт на BuildPath — домен подключается к опубликованному сайту.")}{" "}<Link href={`/projects/${projectId}#publish-title`}>{t("Открыть публикацию →")}</Link></p>;
   const current = state.publication.domain;
 
   return (

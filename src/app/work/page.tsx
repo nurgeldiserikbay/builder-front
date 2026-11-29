@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useEffect, useState } from "react";
 import AppHeader from "../app-header";
 import styles from "../projects/journey.module.css";
@@ -88,8 +90,8 @@ export default function WorkPage() {
             <h1 className={styles.h1}>{t("Моя работа")}</h1>
           </div>
           <div className={styles.row}>
-            <a className={styles.button} href="/specialists/requests">{t("Заявки на этапы")}</a>
-            <a className={styles.secondary} href="/account/specialist">{t("Профиль в каталоге")}</a>
+            <Link className={styles.button} href="/specialists/requests">{t("Заявки на этапы")}</Link>
+            <Link className={styles.secondary} href="/account/specialist">{t("Профиль в каталоге")}</Link>
           </div>
         </div>
         {error && <p className={`${styles.notice} ${styles.error}`} role="alert">{error}</p>}
@@ -102,7 +104,7 @@ export default function WorkPage() {
                 {work.setup.profile === "blocked" ? t("Ваш профиль скрыт поддержкой после жалобы. Владельцы не находят вас в каталоге.")
                   : work.setup.profile === "draft" ? t("Профиль не опубликован — владельцы проектов не найдут вас в каталоге специалистов.")
                   : t("У вас нет профиля в каталоге. Пока вас приглашают только по ссылке — с профилем владельцы найдут вас сами.")}
-                {" "}<a href="/account/specialist" className={styles.linkButton}>{work.setup.profile === "none" ? t("Создать профиль") : t("Открыть профиль")}</a>
+                {" "}<Link href="/account/specialist" className={styles.linkButton}>{work.setup.profile === "none" ? t("Создать профиль") : t("Открыть профиль")}</Link>
               </p>
             )}
 
@@ -143,7 +145,7 @@ export default function WorkPage() {
                         {shown.map((item) => (
                           <tr key={item.id}>
                             <td>
-                              <a className={styles.tableLink} href={`/projects/${item.projectId}/stages/${item.stageKey}`}>{item.stageTitle}</a>
+                              <Link className={styles.tableLink} href={`/projects/${item.projectId}/stages/${item.stageKey}`}>{item.stageTitle}</Link>
                               <span className={styles.cellSub}>{item.projectName} · {item.role === "lead" ? t("ведущий") : t("консультант")}</span>
                             </td>
                             <td>
@@ -168,7 +170,7 @@ export default function WorkPage() {
 
                 <div className={styles.sectionHeader}>
                   <h2 className={styles.h2}>{t("Мои отклики")}</h2>
-                  <a className={styles.small} href="/specialists/requests" style={{ marginLeft: "auto", color: "var(--brand)", fontWeight: 600, textDecoration: "none" }}>{t("Открытые заявки")} →</a>
+                  <Link className={styles.small} href="/specialists/requests" style={{ marginLeft: "auto", color: "var(--brand)", fontWeight: 600, textDecoration: "none" }}>{t("Открытые заявки")} →</Link>
                 </div>
                 {responses.length === 0 ? (
                   <div className={styles.empty}>{t("Вы ещё не откликались на заявки. Владельцы размещают их, когда ищут исполнителя этапа.")}</div>
@@ -179,7 +181,7 @@ export default function WorkPage() {
                       <tbody>
                         {responses.map((response) => (
                           <tr key={response.id}>
-                            <td>{response.projectId ? <a className={styles.tableLink} href={`/projects/${response.projectId}/stages/${response.stageKey}`}>{t(response.stageTitle)}</a> : t(response.stageTitle)}<span className={styles.cellSub}>{response.projectTypeTitle ?? ""}</span></td>
+                            <td>{response.projectId ? <Link className={styles.tableLink} href={`/projects/${response.projectId}/stages/${response.stageKey}`}>{t(response.stageTitle)}</Link> : t(response.stageTitle)}<span className={styles.cellSub}>{response.projectTypeTitle ?? ""}</span></td>
                             <td className={styles.small}>{termsLine(response.terms)}, {t("срок {0} дн.", [response.days])}</td>
                             <td><span className={`${styles.chip} ${styles[response.status === "chosen" ? "done" : response.status === "sent" ? (response.requestStatus === "open" ? "active" : "closed") : "closed"]}`} style={{ marginTop: 0 }}>{response.status === "sent" && response.requestStatus !== "open" ? t("Заявка закрыта") : responseStatusText(response.status)}</span></td>
                           </tr>
@@ -243,7 +245,7 @@ export default function WorkPage() {
                           <span className={styles.cellSub}>{review.stageTitle} · {new Date(review.createdAt).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" })}</span>
                         </div>
                       ))}
-                      <a className={styles.linkButton} href="/account/specialist">{t("Ответить на отзывы")}</a>
+                      <Link className={styles.linkButton} href="/account/specialist">{t("Ответить на отзывы")}</Link>
                     </>
                   )}
                 </section>

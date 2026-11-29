@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t, dateLocale } from "@/lib/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { HostingConnect, HostingDeploy, type Hosting } from "./hosting-connect";
@@ -150,7 +152,7 @@ export default function ChoicePage() {
                 <p className={styles.small} style={{ margin: "0 0 4px" }}><strong>{t("Ограничения")}</strong></p>
                 <ul className={styles.list} style={{ marginTop: 0 }}>{option.limits.map((item) => <li key={item}>{item}</li>)}</ul>
                 <p className={styles.small} style={{ margin: "0 0 4px" }}><strong>{t("Цена:")}</strong> {option.cost}. <strong>{t("Что делать потом:")}</strong> {option.upkeep}. <strong>{t("Если захотите уйти:")}</strong> {option.leaving}.</p>
-                {option.requires && state.available?.[option.key] === false && <p className={`${styles.notice} ${styles.info}`}>{option.requires.explanation} <a href={`/projects/${projectId}/choices/${option.requires.card}`}>{t("Открыть →")}</a></p>}
+                {option.requires && state.available?.[option.key] === false && <p className={`${styles.notice} ${styles.info}`}>{option.requires.explanation} <Link href={`/projects/${projectId}/choices/${option.requires.card}`}>{t("Открыть →")}</Link></p>}
                 {state.canDecide && <button className={recommended ? styles.button : styles.secondary} disabled={Boolean(busy) || state.available?.[option.key] === false}
                   onClick={() => run(option.key, async () => { const next = await api<CardState>(`/projects/${projectId}/choices/${cardKey}`, { method: "POST", body: JSON.stringify({ optionKey: option.key }) }); setPicking(false); return next; })}>
                   {busy === option.key ? t("Сохраняем…") : choice?.optionKey === option.key ? t("Оставить этот вариант") : t("Выбрать")}
@@ -181,9 +183,9 @@ export default function ChoicePage() {
                     <strong className={styles.mapTitle}>{stepDone ? "✓ " : `${index + 1}. `}{step.title}</strong>
                     {step.text.map((line) => <span key={line} className={styles.small} style={{ display: "block" }}>{line}</span>)}
                     {step.link && <a href={step.link.url} target="_blank" rel="noreferrer">{step.link.label} →</a>}
-                    {step.kind === "download" && <a href={`/projects/${projectId}#result-title`}>{t("Перейти к файлам →")}</a>}
-                    {step.kind === "publish" && <span className={styles.small}>{state.context?.publication?.status === "live" ? t("Сайт опубликован{0}.", [state.context.publication.upToDate ? "" : t(", но это не последняя принятая версия — обновите публикацию")]) : t("Сайт ещё не опубликован.")} <a href={`/projects/${projectId}#publish-title`}>{t("Открыть публикацию →")}</a></span>}
-                    {step.kind === "push" && <span className={styles.small}>{state.context?.repository?.pushedAt ? t("Последняя отправка в {0}: {1}.", [state.context.repository.repoPath, date(state.context.repository.pushedAt)]) : t("Ещё не отправляли.")} <a href={`/projects/${projectId}/choices/code_hosting`}>{t("Открыть «Где хранить код» →")}</a></span>}
+                    {step.kind === "download" && <Link href={`/projects/${projectId}#result-title`}>{t("Перейти к файлам →")}</Link>}
+                    {step.kind === "publish" && <span className={styles.small}>{state.context?.publication?.status === "live" ? t("Сайт опубликован{0}.", [state.context.publication.upToDate ? "" : t(", но это не последняя принятая версия — обновите публикацию")]) : t("Сайт ещё не опубликован.")} <Link href={`/projects/${projectId}#publish-title`}>{t("Открыть публикацию →")}</Link></span>}
+                    {step.kind === "push" && <span className={styles.small}>{state.context?.repository?.pushedAt ? t("Последняя отправка в {0}: {1}.", [state.context.repository.repoPath, date(state.context.repository.pushedAt)]) : t("Ещё не отправляли.")} <Link href={`/projects/${projectId}/choices/code_hosting`}>{t("Открыть «Где хранить код» →")}</Link></span>}
                     {step.kind === "domain" && <DomainConnect projectId={projectId} canDecide={state.canDecide} onChange={() => void load()} />}
                     {step.kind === "package" && state.canDecide && (
                       <button className={styles.secondary} style={{ marginTop: 4 }} disabled={Boolean(busy)} onClick={() => run("package", async () => {
@@ -194,7 +196,7 @@ export default function ChoicePage() {
                         return api<CardState>(`/projects/${projectId}/choices/${cardKey}`);
                       })}>{busy === "package" ? t("Готовим…") : t("Скачать пакет (zip)")}</button>
                     )}
-                    {step.kind === "network_agent" && <span className={styles.small}>{stepDone ? t("Агент подключён.") : t("Агент ещё не подключался.")} <a href={`/projects/${projectId}/stages/handoff#network-agent`}>{t("Открыть «Агент в вашей сети» →")}</a></span>}
+                    {step.kind === "network_agent" && <span className={styles.small}>{stepDone ? t("Агент подключён.") : t("Агент ещё не подключался.")} <Link href={`/projects/${projectId}/stages/handoff#network-agent`}>{t("Открыть «Агент в вашей сети» →")}</Link></span>}
                     {step.kind === "ssh_key" && <SshKeyStep projectId={projectId} canDecide={state.canDecide} busy={busy} run={(label, action) => void run(label, async () => { await action(); })} />}
                     {step.kind === "hosting_connect" && <HostingConnect provider={chosen.key} title={chosen.title} hosting={state.context?.hosting ?? null} canDecide={state.canDecide} busy={busy}
                       onConnect={(input) => void run("hosting", () => api<CardState>(`/projects/${projectId}/deployment/hosting`, { method: "POST", body: JSON.stringify({ provider: chosen.key, ...input, confirm: true }) }))}

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { t, dateLocale } from "@/lib/i18n";
@@ -106,7 +108,7 @@ export default function StageRequests({ projectId, stageKey, editable, onChosen 
                   <li key={response.id}>
                     <div className={styles.row} style={{ justifyContent: "space-between", alignItems: "flex-start", gap: "4px 12px" }}>
                       <div style={{ minWidth: 0, flex: "1 1 220px" }}>
-                        <b>{response.specialist?.profileId ? <a className={styles.tableLink} href={`/specialists/${response.specialist.profileId}`}>{response.specialist.name}</a> : response.specialist?.name ?? t("Специалист")}</b>
+                        <b>{response.specialist?.profileId ? <Link className={styles.tableLink} href={`/specialists/${response.specialist.profileId}`}>{response.specialist.name}</Link> : response.specialist?.name ?? t("Специалист")}</b>
                         <span className={styles.cellSub}>
                           {response.specialist?.headline}
                           {response.specialist?.rating ? ` · ★ ${response.specialist.rating.toLocaleString(dateLocale())} (${response.specialist.reviews})` : ""}

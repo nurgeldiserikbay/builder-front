@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { t } from "@/lib/i18n";
@@ -51,7 +53,7 @@ export default function PlaybookCard({ projectId, stageKey }: { projectId: strin
           </div>
           {selected && selected.issuesHere.length > 0 && <div className={`${styles.notice} ${styles.error}`} style={{ marginTop: 10 }}>{selected.issuesHere.map((issue, index) => <p key={index} style={{ margin: "0 0 6px" }}>«{issue.item}» — {t(issue.text)}</p>)}</div>}
         </div>
-      ) : <p className={styles.small}><a href="/account/playbooks">{t("Создайте плейбук для этого этапа →")}</a></p>)}
+      ) : <p className={styles.small}><Link href="/account/playbooks">{t("Создайте плейбук для этого этапа →")}</Link></p>)}
     </section>
   );
 }

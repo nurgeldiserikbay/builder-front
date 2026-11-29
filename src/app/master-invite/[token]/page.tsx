@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -60,7 +62,7 @@ export default function MasterInvitePage() {
                 <li>{t("Отмена записей. Вы отмечаете только, пришёл ли клиент.")}</li>
               </ul>
             </section>
-            {invite.status === "active" && <a className={`${styles.button} ${styles.block}`} href="/master">{t("Открыть мои записи")}</a>}
+            {invite.status === "active" && <Link className={`${styles.button} ${styles.block}`} href="/master">{t("Открыть мои записи")}</Link>}
             {(invite.expired || invite.status === "revoked") && <p className={`${styles.notice} ${styles.warn}`}>{invite.expired ? t("Срок приглашения истёк. Попросите владельца прислать новое.") : t("Приглашение больше не действует.")}</p>}
             {invite.status === "invited" && !invite.expired && (signedIn === false ? (
               <section className={styles.card}>

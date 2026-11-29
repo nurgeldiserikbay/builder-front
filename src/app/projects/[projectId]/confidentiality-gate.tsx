@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
@@ -57,7 +59,7 @@ export default function ConfidentialityGate({ projectId, onAccepted }: { project
       {error && <p className={`${styles.notice} ${styles.error}`} role="alert">{error}</p>}
       <div className={styles.row} style={{ gap: 8, marginTop: 10, flexWrap: "wrap" }}>
         <button type="button" className={styles.button} disabled={!agreed || busy} onClick={() => void accept()}>{busy ? t("Сохраняем…") : t("Принять и открыть этап")}</button>
-        <a className={styles.ghost} href="/projects">{t("Не сейчас")}</a>
+        <Link className={styles.ghost} href="/projects">{t("Не сейчас")}</Link>
       </div>
       <p className={styles.small}>{t("Если не согласны с текстом, напишите владельцу проекта: он может изменить условия или отозвать приглашение.")}</p>
     </section>

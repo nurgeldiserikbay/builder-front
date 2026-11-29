@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { api } from "@/lib/api";
@@ -27,7 +29,7 @@ export default function ConceptPrintPage() {
     <div style={{ background: "var(--bg, #f6f7f5)", minHeight: "100vh" }}>
       <header data-print="hide" style={{ position: "sticky", top: 0, zIndex: 2, background: "#fff", borderBottom: "1px solid var(--line, #e3e6e3)" }}>
         <div style={{ maxWidth: 820, margin: "0 auto", padding: "10px 16px", display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
-          <a className={styles.back} href={`/projects/${projectId}/stages/concept`}>{t("← К этапу")}</a>
+          <Link className={styles.back} href={`/projects/${projectId}/stages/concept`}>{t("← К этапу")}</Link>
           <div style={{ flex: 1 }} />
           {document && <button type="button" className={styles.button} onClick={() => window.print()}>{t("Сохранить PDF или распечатать")}</button>}
         </div>

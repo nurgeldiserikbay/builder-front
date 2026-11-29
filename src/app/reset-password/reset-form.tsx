@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t } from "@/lib/i18n";
 import { useState } from "react";
 import { ApiError, api } from "@/lib/api";
@@ -33,7 +35,7 @@ export default function ResetForm({ token }: { token: string }) {
   }
 
   return <main className={styles.shell}>
-    <a href="/" className={styles.brand}><span>B</span> BuildPath</a>
+    <Link href="/" className={styles.brand}><span>B</span> BuildPath</Link>
     <section className={styles.card}>
       <h1>{t("Новый пароль")}</h1>
       <p className={styles.sub}>{t("Придумайте пароль не короче 12 символов.")}</p>
@@ -44,8 +46,8 @@ export default function ResetForm({ token }: { token: string }) {
         <button className={styles.primary} disabled={busy}>{busy ? t("Подождите…") : t("Сохранить пароль")}</button>
       </form>}
       {(done || !token) && <p className={styles.message} role="status">{message}</p>}
-      {done && <a className={styles.primary} style={{ display: "grid", placeItems: "center", marginTop: 18, textDecoration: "none" }} href="/login">{t("Перейти ко входу")}</a>}
-      <a className={styles.back} href="/login">{t("← Ко входу")}</a>
+      {done && <Link className={styles.primary} style={{ display: "grid", placeItems: "center", marginTop: 18, textDecoration: "none" }} href="/login">{t("Перейти ко входу")}</Link>}
+      <Link className={styles.back} href="/login">{t("← Ко входу")}</Link>
     </section>
   </main>;
 }

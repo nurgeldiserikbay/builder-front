@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t, getLocale, dateLocale } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -154,7 +156,7 @@ export default function ProjectsPage() {
     <div className={styles.shell}>
       <AppHeader />
       <main className={`${styles.container} ${creating ? "" : styles.wide}`}>
-        {error && <p className={`${styles.notice} ${styles.error}`} role="alert">{error}{isPlanMessage(error) && <> <a href="/account/plan" style={{ color: "inherit", fontWeight: 700 }}>{t("Открыть тариф →")}</a></>}</p>}
+        {error && <p className={`${styles.notice} ${styles.error}`} role="alert">{error}{isPlanMessage(error) && <> <Link href="/account/plan" style={{ color: "inherit", fontWeight: 700 }}>{t("Открыть тариф →")}</Link></>}</p>}
         {loading && <p className={styles.muted}>{t("Загружаем ваши проекты…")}</p>}
 
         {!loading && !creating && (() => {
@@ -187,7 +189,7 @@ export default function ProjectsPage() {
 
             <div className={styles.stats}>
               <div className={styles.stat}><span>{t("В работе")}</span><b>{open.length}</b><small>{t("из {0} проектов", [projects.length])}</small></div>
-              <a className={styles.stat} href="/inbox" style={{ color: "inherit", textDecoration: "none" }}><span>{t("Ждут вашего решения")}</span><b style={waiting.length ? { color: "#8a4b00" } : undefined}>{inbox ? waiting.length : "—"}</b><small>{waiting.length ? t("в {0} проектах", [waitingProjects]) : t("всё решено")}</small></a>
+              <Link className={styles.stat} href="/inbox" style={{ color: "inherit", textDecoration: "none" }}><span>{t("Ждут вашего решения")}</span><b style={waiting.length ? { color: "#8a4b00" } : undefined}>{inbox ? waiting.length : "—"}</b><small>{waiting.length ? t("в {0} проектах", [waitingProjects]) : t("всё решено")}</small></Link>
               <div className={styles.stat}><span>{t("Опубликовано")}</span><b>{live.length}</b><small>{t("сайтов и приложений")}</small></div>
               <div className={styles.stat}><span>{t("Запросы к ИИ")}</span><b>{aiUsage ? aiUsage.used : "—"}</b><small>{aiUsage ? t("из {0} в этом месяце", [aiUsage.limit]) : t("в этом месяце")}</small></div>
             </div>
@@ -196,7 +198,7 @@ export default function ProjectsPage() {
               <>
                 <div className={styles.sectionHeader}>
                   <h2 className={styles.h2}>{t("Требует решения")}</h2>
-                  <a className={styles.small} href="/inbox" style={{ marginLeft: "auto", color: "var(--brand)", fontWeight: 600, textDecoration: "none" }}>{t("Все входящие")}{waiting.length > 5 ? ` (${waiting.length})` : ""} →</a>
+                  <Link className={styles.small} href="/inbox" style={{ marginLeft: "auto", color: "var(--brand)", fontWeight: 600, textDecoration: "none" }}>{t("Все входящие")}{waiting.length > 5 ? ` (${waiting.length})` : ""} →</Link>
                 </div>
                 <ul className={styles.attnList}>
                   {waiting.slice(0, 5).map((item) => {
@@ -204,12 +206,12 @@ export default function ProjectsPage() {
                     const due = item.dueAt ? dueText(item.dueAt) : null;
                     return (
                       <li key={item.id}>
-                        <a href={line.href}>
+                        <Link href={line.href}>
                           <span className={styles.attnDot} aria-hidden="true" style={item.kind === "dispute" || due?.overdue ? { background: "var(--danger)" } : undefined} />
                           <span><b>{line.title}</b><span className={styles.cellSub}>{item.projectName}{item.who ? ` · ${item.who}` : ""}</span></span>
                           {due && <span className={`${styles.due} ${due.overdue ? styles.overdue : ""}`}>{due.text}</span>}
                           <span className={styles.small} style={{ color: "var(--brand)", fontWeight: 600 }}>{line.action}</span>
-                        </a>
+                        </Link>
                       </li>
                     );
                   })}
@@ -251,7 +253,7 @@ export default function ProjectsPage() {
                       return (
                         <tr key={project.id}>
                           <td>
-                            <a className={styles.tableLink} href={href}>{project.name}</a>
+                            <Link className={styles.tableLink} href={href}>{project.name}</Link>
                             <span className={styles.cellSub}>{typeTitle(project)}</span>
                           </td>
                           <td>
@@ -280,30 +282,30 @@ export default function ProjectsPage() {
             {(masterPlaces > 0 || teamProjects.length > 0 || assignments.length > 0) && (
               <div className={styles.sectionHeader}>
                 <h2 className={styles.h2}>{t("Где вы участвуете")}</h2>
-                {assignments.length > 0 && <a className={styles.small} href="/work" style={{ marginLeft: "auto", color: "var(--brand)", fontWeight: 600, textDecoration: "none" }}>{t("Моя работа: время и выплаты")} →</a>}
+                {assignments.length > 0 && <Link className={styles.small} href="/work" style={{ marginLeft: "auto", color: "var(--brand)", fontWeight: 600, textDecoration: "none" }}>{t("Моя работа: время и выплаты")} →</Link>}
               </div>
             )}
             <div className={styles.projectGrid}>
               {masterPlaces > 0 && (
-                <a className={styles.projectCard} href="/master">
+                <Link className={styles.projectCard} href="/master">
                   <span className={styles.kicker} style={{ margin: 0 }}>{t("Мастер")}</span>
                   <strong>{t("Мои записи как мастера")}</strong>
                   <div className={styles.small}>{t("Клиенты, которые записались к вам")}{masterPlaces > 1 ? t(" — в {0} местах", [masterPlaces]) : ""}</div>
-                </a>
+                </Link>
               )}
               {teamProjects.map((item) => (
-                <a key={item.id} className={styles.projectCard} href={`/projects/${item.id}`}>
+                <Link key={item.id} className={styles.projectCard} href={`/projects/${item.id}`}>
                   <span className={styles.kicker} style={{ margin: 0 }}>{t("Команда проекта")}</span>
                   <strong>{item.name}</strong>
                   <div className={styles.small}>{item.roleTitle}{item.ownerName ? ` · ${t("владелец:")} ${item.ownerName}` : ""} · {projectStatus[item.status] ?? item.status}</div>
-                </a>
+                </Link>
               ))}
               {assignments.map((item) => (
-                <a key={item.id} className={styles.projectCard} href={`/projects/${item.projectId}/stages/${item.stageKey}`}>
+                <Link key={item.id} className={styles.projectCard} href={`/projects/${item.projectId}/stages/${item.stageKey}`}>
                   <span className={styles.kicker} style={{ margin: 0 }}>{t("Вы специалист")} · {item.roleTitle}</span>
                   <strong>{item.projectName}</strong>
                   <div className={styles.small}>{t("Этап «")}{item.stageTitle}»{item.status === "completed" ? t(" · этап принят") : item.stageStatus === "in_review" ? t(" · на приёмке") : item.stageStatus === "changes_requested" ? t(" · нужны правки") : ""}</div>
-                </a>
+                </Link>
               ))}
             </div>
           </>

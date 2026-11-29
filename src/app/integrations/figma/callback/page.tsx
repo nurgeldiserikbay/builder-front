@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -38,6 +40,6 @@ export default function FigmaCallbackPage() {
   return <main style={{ maxWidth: 640, margin: "12vh auto", padding: 24, color: "#26372b", fontFamily: "sans-serif" }}>
     <h1 style={{ fontSize: 22 }}>{t("Подключение Figma")}</h1>
     <p role="status">{message}</p>
-    {message !== t("Завершаем подключение Figma…") && <a href="/review">{t("Вернуться к проверке")}</a>}
+    {message !== t("Завершаем подключение Figma…") && <Link href="/review">{t("Вернуться к проверке")}</Link>}
   </main>;
 }

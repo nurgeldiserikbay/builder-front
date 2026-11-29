@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t } from "@/lib/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
@@ -121,7 +123,7 @@ export function SpecialistsPanel({ projectId, stageKey, editable }: { projectId:
     <section className={styles.card} aria-label={t("Специалисты")}>
       <p className={styles.cardTitle}>{t("Специалисты на этапе")}</p>
       <p className={styles.small} style={{ marginTop: 0 }}>{t("Пригласите человека, который разбирается в этом этапе: он будет давать ИИ инструкции и доводить результат, а принимать будете вы.")}</p>
-      {error && <p className={`${styles.notice} ${styles.error}`}>{error}{isPlanMessage(error) && <> <a href="/account/plan" style={{ color: "inherit", fontWeight: 700 }}>{t("Открыть тариф →")}</a></>}</p>}
+      {error && <p className={`${styles.notice} ${styles.error}`}>{error}{isPlanMessage(error) && <> <Link href="/account/plan" style={{ color: "inherit", fontWeight: 700 }}>{t("Открыть тариф →")}</Link></>}</p>}
       {link && (
         <div className={`${styles.notice} ${styles.success}`}>
           {link.emailSent ? t("Приглашение отправлено на почту. ") : ""}{t("Отправьте эту ссылку специалисту — например, в Telegram или WhatsApp. Она действует 7 дней и сработает только для указанной почты.")}
@@ -134,7 +136,7 @@ export function SpecialistsPanel({ projectId, stageKey, editable }: { projectId:
           {visible.map((item) => (
             <li key={item.id}>
               <div className={styles.row}>
-                {item.profileId ? <a href={`/specialists/${item.profileId}`}><strong>{item.name ?? item.email}</strong></a> : <strong>{item.name ?? item.email}</strong>}
+                {item.profileId ? <Link href={`/specialists/${item.profileId}`}><strong>{item.name ?? item.email}</strong></Link> : <strong>{item.name ?? item.email}</strong>}
                 <span className={styles.small}>{item.role === "lead" ? t("ведущий") : t("консультант")}</span>
               </div>
               <div className={styles.small}>{item.inviteExpired ? t("срок приглашения истёк") : statusText[item.status]}{item.role === "lead" ? t(" · ИИ: {0}{1}", [item.aiUsed, item.aiBudget === null ? "" : t(" из {0}", [item.aiBudget])]) : ""}</div>
@@ -208,7 +210,7 @@ export function SpecialistsPanel({ projectId, stageKey, editable }: { projectId:
       {editable && !open && (
         <div className={styles.row}>
           <button className={styles.secondary} onClick={() => { setOpen(true); setLink(null); if (hasLead) setRole("consultant"); }}>{t("+ Пригласить специалиста")}</button>
-          <a className={styles.ghost} href={catalogUrl}>{t("Найти в каталоге")}</a>
+          <Link className={styles.ghost} href={catalogUrl}>{t("Найти в каталоге")}</Link>
         </div>
       )}
       {editable && open && roles && (
@@ -230,7 +232,7 @@ export function SpecialistsPanel({ projectId, stageKey, editable }: { projectId:
             <label className={styles.field} style={{ marginTop: 14 }}>
               <span className={styles.label}>{t("Почта специалиста")}</span>
               <input className={styles.input} type="email" inputMode="email" autoComplete="off" value={email} maxLength={254} placeholder="name@example.kz" onChange={(event) => setEmail(event.target.value)} />
-              <span className={styles.why}>{t("Нет знакомого специалиста?")}{" "}<a href={catalogUrl}>{t("Найти в каталоге →")}</a></span>
+              <span className={styles.why}>{t("Нет знакомого специалиста?")}{" "}<Link href={catalogUrl}>{t("Найти в каталоге →")}</Link></span>
             </label>
           )}
           {role === "lead" && (

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
@@ -15,12 +17,12 @@ export default function VerifyAction({ token }: { token: string }) {
       .catch(() => setMessage(t("Ссылка недействительна или срок её действия истёк. Попробуйте войти — на странице входа можно отправить письмо ещё раз.")));
   }, [token]);
   return <main className={styles.shell}>
-    <a href="/" className={styles.brand}><span>B</span> BuildPath</a>
+    <Link href="/" className={styles.brand}><span>B</span> BuildPath</Link>
     <section className={styles.card}>
       <h1>{done ? t("Готово") : t("Проверяем ссылку")}</h1>
       <p className={styles.message} role="status">{message}</p>
-      {done && <a className={styles.primary} style={{display:"grid",placeItems:"center",marginTop:18,textDecoration:"none"}} href="/login">{t("Перейти ко входу")}</a>}
-      {!done && <a className={styles.back} href="/login">{t("← Ко входу")}</a>}
+      {done && <Link className={styles.primary} style={{display:"grid",placeItems:"center",marginTop:18,textDecoration:"none"}} href="/login">{t("Перейти ко входу")}</Link>}
+      {!done && <Link className={styles.back} href="/login">{t("← Ко входу")}</Link>}
     </section>
   </main>;
 }

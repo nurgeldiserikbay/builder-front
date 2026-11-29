@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 // «Уже решено за вас»: every decision about code, hosting, address and technologies is already made — by the platform's
 // default until the owner chooses. A newcomer can leave it; someone who knows opens «Изменить» or «Другие варианты».
 import { useEffect, useState } from "react";
@@ -36,14 +38,14 @@ export default function Decisions({ projectId }: { projectId: string }) {
             <p style={{ margin: "0 0 4px" }}>{item.now}</p>
             {item.why && <p className={styles.small} style={{ margin: "0 0 6px" }}>{t("Почему так:")}{" "}{item.why}</p>}
             <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
-              <a className={styles.secondary} href={`/projects/${projectId}/choices/${item.cardKey}`}>{t("Изменить")}</a>
+              <Link className={styles.secondary} href={`/projects/${projectId}/choices/${item.cardKey}`}>{t("Изменить")}</Link>
             </div>
             {item.others.length > 0 && (
               <details className={styles.details} style={{ marginTop: 8 }}>
                 <summary>{t("Другие варианты ({0})", [item.others.length])}</summary>
                 <ul className={styles.list} style={{ margin: "6px 0 0" }}>
                   {item.others.map((option) => (
-                    <li key={option.key}><a href={`/projects/${projectId}/choices/${item.cardKey}#${option.key}`}><strong>{option.title}</strong></a>{" — "}<span className={styles.small}>{option.summary}</span></li>
+                    <li key={option.key}><Link href={`/projects/${projectId}/choices/${item.cardKey}#${option.key}`}><strong>{option.title}</strong></Link>{" — "}<span className={styles.small}>{option.summary}</span></li>
                   ))}
                 </ul>
               </details>

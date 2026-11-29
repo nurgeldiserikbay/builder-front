@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useCallback, useEffect, useState } from "react";
 import AppHeader from "../app-header";
 import styles from "../projects/journey.module.css";
@@ -93,7 +95,7 @@ export default function InboxPage() {
               const due = item.dueAt ? dueText(item.dueAt) : null;
               return (
                 <li key={item.id}>
-                  <a href={line.href} className={styles.inboxRow}>
+                  <Link href={line.href} className={styles.inboxRow}>
                     <span className={`${styles.chip} ${styles[kindTone[item.kind]] ?? ""}`} style={{ marginTop: 0 }}>{kindLabel(item.kind)}</span>
                     <span className={styles.inboxMain}>
                       <b>{line.title}</b>
@@ -102,7 +104,7 @@ export default function InboxPage() {
                     </span>
                     {due && <span className={`${styles.due} ${due.overdue ? styles.overdue : ""}`}>{due.text}</span>}
                     <span className={styles.secondary} style={{ minHeight: 32, pointerEvents: "none" }}>{line.action}</span>
-                  </a>
+                  </Link>
                 </li>
               );
             })}
@@ -122,7 +124,7 @@ export default function InboxPage() {
                     <span className={styles.feedMain}>
                       <span>{activityLine(event, (key) => stageTitle(event.projectType, key))}</span>
                       <span className={styles.cellSub}>
-                        <a href={`/projects/${event.projectId}`} className={styles.tableLink} style={{ fontWeight: 500 }}>{event.projectName}</a>
+                        <Link href={`/projects/${event.projectId}`} className={styles.tableLink} style={{ fontWeight: 500 }}>{event.projectName}</Link>
                         {" · "}{event.actor ? event.actor.name ?? t("Участник проекта") : t("Система")}{" · "}{time(event.createdAt)}
                       </span>
                     </span>

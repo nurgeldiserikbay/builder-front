@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import ConfidentialityGate from "./confidentiality-gate";
 import { t } from "@/lib/i18n";
 import { useCallback, useEffect, useState } from "react";
@@ -107,7 +109,7 @@ export default function JourneyPage() {
     <div className={styles.shell}>
       <AppHeader back={{ href: "/projects", label: t("← Проекты") }} title={journey?.project.name ?? ""} />
       <main className={styles.appMain}>
-        {error && <p className={`${styles.notice} ${styles.error}`} role="alert">{error}{isPlanMessage(error) && <> <a href="/account/plan" style={{ color: "inherit", fontWeight: 700 }}>{t("Открыть тариф →")}</a></>}</p>}
+        {error && <p className={`${styles.notice} ${styles.error}`} role="alert">{error}{isPlanMessage(error) && <> <Link href="/account/plan" style={{ color: "inherit", fontWeight: 700 }}>{t("Открыть тариф →")}</Link></>}</p>}
         {gated && <ConfidentialityGate projectId={projectId} onAccepted={reopen} />}
         {!journey && !error && !gated && <p className={styles.muted} style={{ padding: 24 }}>{t("Загружаем проект…")}</p>}
         {journey && (
@@ -171,7 +173,7 @@ export default function JourneyPage() {
                   <h2 id="next-title" className={styles.h2}>{journey.nextAction.title}</h2>
                   <p style={{ margin: 0 }}>{journey.nextAction.text}</p>
                 </div>
-                {journey.nextAction.stageKey && <a className={styles.button} href={`/projects/${projectId}/stages/${journey.nextAction.stageKey}`}>{t("Открыть этап")}</a>}
+                {journey.nextAction.stageKey && <Link className={styles.button} href={`/projects/${projectId}/stages/${journey.nextAction.stageKey}`}>{t("Открыть этап")}</Link>}
               </section>
             )}
 
@@ -190,8 +192,8 @@ export default function JourneyPage() {
                 <ResponseDays projectId={projectId} value={journey.project.changeResponseDays} />
               )}
               <div className={styles.spacer} />
-              <a className={styles.back} href={`/projects/${projectId}/history`}>{t("История запросов к ИИ")}</a>
-              {!specialist && <a className={styles.back} href={`/projects/${projectId}/analysis`}>{t("Разбор кода и ТЗ")}</a>}
+              <Link className={styles.back} href={`/projects/${projectId}/history`}>{t("История запросов к ИИ")}</Link>
+              {!specialist && <Link className={styles.back} href={`/projects/${projectId}/analysis`}>{t("Разбор кода и ТЗ")}</Link>}
             </div>
             {view === "map" && <ProjectMap projectId={projectId} stages={journey.stages} aiOn={journey.ai.configured} />}
             {view === "list" && <ol className={styles.stageList}>
@@ -204,7 +206,7 @@ export default function JourneyPage() {
                 return (
                   <li key={stage.key}>
                     {firstOfPhase && <p className={styles.kicker} style={{ margin: index === 0 ? "0 0 6px" : "14px 0 6px" }}>{phase.title}</p>}
-                    <a className={`${styles.stageItem} ${styles[tone]}`} href={`/projects/${projectId}/stages/${stage.key}`} aria-disabled={locked}>
+                    <Link className={`${styles.stageItem} ${styles[tone]}`} href={`/projects/${projectId}/stages/${stage.key}`} aria-disabled={locked}>
                       <span className={styles.stageNum} aria-hidden="true">{tone === "done" ? "✓" : index + 1}</span>
                       <span className={styles.stageBody}>
                         <strong>{stage.title}</strong>
@@ -213,7 +215,7 @@ export default function JourneyPage() {
                         {locked && waiting.length > 0 && <span className={styles.small}>{" "}{t("· сначала:")}{" "}{waiting.join(", ")}</span>}
                         {stage.status === "stale" && <span className={styles.small}> · {stage.statusExplanation}</span>}
                       </span>
-                    </a>
+                    </Link>
                   </li>
                 );
               })}
@@ -248,7 +250,7 @@ export default function JourneyPage() {
                 <p className={styles.kicker}>{t("Онлайн-запись")}</p>
                 <h2 id="bookings-title" className={styles.h2}>{t("Записи клиентов")}</h2>
                 <p style={{ margin: "0 0 10px" }}>{t("Кто, когда и к какому мастеру записался. Отменяйте записи и отмечайте, пришёл ли клиент.")}</p>
-                <a className={styles.secondary} href={`/projects/${projectId}/bookings`}>{t("Открыть записи")}</a>
+                <Link className={styles.secondary} href={`/projects/${projectId}/bookings`}>{t("Открыть записи")}</Link>
               </section>
             )}
             {journey.project.projectType === "store" && (
@@ -256,7 +258,7 @@ export default function JourneyPage() {
                 <p className={styles.kicker}>{t("Магазин")}</p>
                 <h2 id="orders-title" className={styles.h2}>{t("Заказы")}</h2>
                 <p style={{ margin: "0 0 10px" }}>{t("Что заказали, как доставить и как клиент платит. Подтверждайте заказы и отмечайте выполненные.")}</p>
-                <a className={styles.secondary} href={`/projects/${projectId}/orders`}>{t("Открыть заказы")}</a>
+                <Link className={styles.secondary} href={`/projects/${projectId}/orders`}>{t("Открыть заказы")}</Link>
               </section>
             )}
               </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
@@ -126,7 +128,7 @@ export default function BudgetCard({ projectId }: { projectId: string }) {
               </table>
             </div>
             {budget.participants.length > 0 && <ul className={styles.list}>{budget.participants.map((person) => <li key={person.id}>{person.name}: {formatTenge(person.spent)} ({person.requests}{" "}{t("запр.)")}</li>)}</ul>}
-            <p className={styles.small} style={{ margin: 0 }}>{t("Смета — оценка: сколько обычно нужно запросов на этап, умноженное на цену запроса.")}{" "}<a href={`/projects/${projectId}/history`}>{t("Все запросы →")}</a></p>
+            <p className={styles.small} style={{ margin: 0 }}>{t("Смета — оценка: сколько обычно нужно запросов на этап, умноженное на цену запроса.")}{" "}<Link href={`/projects/${projectId}/history`}>{t("Все запросы →")}</Link></p>
           </details>
         </>
       )}

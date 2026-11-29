@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -80,13 +82,13 @@ export default function InvitePage() {
               </section>
             )}
 
-            {invite.status === "active" && invite.projectId && <a className={`${styles.button} ${styles.block}`} href={`/projects/${invite.projectId}/stages/${invite.stageKey}`}>{t("Открыть этап")}</a>}
+            {invite.status === "active" && invite.projectId && <Link className={`${styles.button} ${styles.block}`} href={`/projects/${invite.projectId}/stages/${invite.stageKey}`}>{t("Открыть этап")}</Link>}
             {unavailable && <p className={`${styles.notice} ${styles.warn}`}>{invite.expired ? t("Срок приглашения истёк. Попросите владельца проекта прислать новое.") : t("Приглашение больше не действует.")}</p>}
             {invite.status === "invited" && !invite.expired && (
               signedIn === false ? (
                 <section className={styles.card}>
                   <p style={{ margin: "0 0 10px" }}>{t("Приглашение отправлено на")}{" "}{invite.email}{t(". Войдите или зарегистрируйтесь с этой почтой, затем вернитесь по этой же ссылке.")}</p>
-                  <a className={`${styles.button} ${styles.block}`} href={loginHref}>{t("Войти или зарегистрироваться")}</a>
+                  <Link className={`${styles.button} ${styles.block}`} href={loginHref}>{t("Войти или зарегистрироваться")}</Link>
                 </section>
               ) : (
                 <>

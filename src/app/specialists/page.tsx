@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -53,8 +55,8 @@ export default function SpecialistsPage() {
         <h1 className={styles.h1}>{t("Специалисты")}</h1>
         {!target && (
           <nav className={styles.tabs} style={{ position: "static", padding: 0, background: "transparent", marginBottom: 14 }} aria-label={t("Разделы")}>
-            <a className={styles.tab} aria-selected="true" href="/specialists" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}>{t("Каталог")}</a>
-            <a className={styles.tab} href="/specialists/requests" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}>{t("Заявки на этапы")}</a>
+            <Link className={styles.tab} aria-selected="true" href="/specialists" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}>{t("Каталог")}</Link>
+            <Link className={styles.tab} href="/specialists/requests" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}>{t("Заявки на этапы")}</Link>
           </nav>
         )}
         <p className={styles.muted} style={{ marginTop: 0 }}>{t("Люди, которые направляют ИИ на этапах и доводят результат. Оценки ставят владельцы проектов после того, как приняли работу.")}</p>
@@ -83,7 +85,7 @@ export default function SpecialistsPage() {
         )}
         {data && query.trim() && data.specialists.length > 0 && <p className={styles.small} role="status">{t("Найдено: {0}", [data.specialists.length])}</p>}
         {data?.specialists.map((card) => (
-          <a key={card.id} href={`/specialists/${card.id}${keep}`} className={`${styles.card} ${styles.personCard}`}>
+          <Link key={card.id} href={`/specialists/${card.id}${keep}`} className={`${styles.card} ${styles.personCard}`}>
             <div className={styles.row} style={{ justifyContent: "space-between", flexWrap: "nowrap", alignItems: "center" }}>
               <span className={styles.row} style={{ flexWrap: "nowrap", gap: 12 }}>
                 <span className={styles.avatar} aria-hidden="true">{card.displayName.trim().charAt(0).toUpperCase()}</span>
@@ -99,9 +101,9 @@ export default function SpecialistsPage() {
               {card.hourlyRate !== null ? t(" · от {0} в час", [formatTenge(card.hourlyRate)]) : ""}
               {card.city ? ` · ${card.city}` : ""}
             </p>
-          </a>
+          </Link>
         ))}
-        <p className={styles.small}><a href="/account/specialist">{t("Вы специалист? Разместите свою карточку →")}</a></p>
+        <p className={styles.small}><Link href="/account/specialist">{t("Вы специалист? Разместите свою карточку →")}</Link></p>
       </main>
     </div>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t } from "@/lib/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
@@ -133,7 +135,7 @@ export default function AgentPanel({ projectId, packageBuilt, canEdit }: { proje
       </p>
 
       {!state.configured && <p className={`${styles.notice} ${styles.info}`}>{errors.AGENT_NOT_CONFIGURED}</p>}
-      {state.ownStack && <p className={`${styles.notice} ${styles.info}`}>{errors.AGENT_STACK_NOT_SUPPORTED} <a href={`/projects/${projectId}/choices/technologies`}>{t("Открыть решение")}</a></p>}
+      {state.ownStack && <p className={`${styles.notice} ${styles.info}`}>{errors.AGENT_STACK_NOT_SUPPORTED} <Link href={`/projects/${projectId}/choices/technologies`}>{t("Открыть решение")}</Link></p>}
 
       {state.mainLine && state.mainLine.version > 0 && state.mainLine.head && (
         <p className={styles.small} style={{ margin: "6px 0" }}>
@@ -250,7 +252,7 @@ export default function AgentPanel({ projectId, packageBuilt, canEdit }: { proje
               </>
             )
           ) : (
-            <p className={styles.small} style={{ margin: "0 0 6px" }}>{t("Чтобы отправить код в git, подключите репозиторий в решении «Где хранить код»: GitHub, GitLab, Gitea, Bitbucket или любой сервер по SSH.")} <a href={`/projects/${projectId}/choices/code_hosting`}>{t("Открыть решение")}</a></p>
+            <p className={styles.small} style={{ margin: "0 0 6px" }}>{t("Чтобы отправить код в git, подключите репозиторий в решении «Где хранить код»: GitHub, GitLab, Gitea, Bitbucket или любой сервер по SSH.")} <Link href={`/projects/${projectId}/choices/code_hosting`}>{t("Открыть решение")}</Link></p>
           )}
           <button type="button" className={styles.ghost} style={{ marginTop: 6 }} disabled={Boolean(busy)} onClick={() => void download()}>
             {busy === "zip" ? t("Готовим архив…") : t("Скачать код (файлов: {0})", [task.files.length])}

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t, dateLocale, getLocale } from "@/lib/i18n";
 import LanguageSwitch from "../language-switch";
 import { useEffect, useState } from "react";
@@ -75,7 +77,7 @@ export default function AccountPage() {
           <h1 className={styles.h1}>{t("Готово, вы вышли из аккаунта")}</h1>
           <p>{t("Сайты сняты с публикации, доступ специалистов закрыт, Telegram отключён.")}</p>
           <p>{t("Остальные данные хранятся до")}{" "}{date(deleted.purgeAfter)}{t(", затем удаляются навсегда. Если удалили по ошибке, напишите в поддержку до этой даты — аккаунт можно восстановить.")}</p>
-          <a className={styles.secondary} href="/">{t("На главную")}</a>
+          <Link className={styles.secondary} href="/">{t("На главную")}</Link>
         </main>
       </div>
     );
@@ -103,20 +105,20 @@ export default function AccountPage() {
             <section className={styles.card}>
               <p className={styles.cardTitle}>{t("Защита и уведомления")}</p>
               <nav className={styles.settingsList}>
-                <a href="/account/security"><b>{t("Безопасность")}</b><small>{t("Вход с кодом из приложения, активные сеансы и история входов")}</small></a>
-                <a href="/account/notifications"><b>{t("Уведомления")}</b><small>{t("Что присылать в Telegram и на почту")}</small></a>
+                <Link href="/account/security"><b>{t("Безопасность")}</b><small>{t("Вход с кодом из приложения, активные сеансы и история входов")}</small></Link>
+                <Link href="/account/notifications"><b>{t("Уведомления")}</b><small>{t("Что присылать в Telegram и на почту")}</small></Link>
               </nav>
             </section>
 
             <section className={styles.card}>
               <p className={styles.cardTitle}>{t("Тариф и документы")}</p>
               <nav className={styles.settingsList}>
-                <a href="/account/plan"><b>{t("Тариф и лимиты")}</b><small>{t("Сколько проектов и запросов к ИИ доступно")}</small></a>
-                <a href="/account/specialist"><b>{t("Карточка специалиста")}</b><small>{t("Чтобы владельцы находили вас в каталоге")}</small></a>
-                <a href="/account/playbooks"><b>{t("Мои плейбуки")}</b><small>{t("Ваши приёмы работы с ИИ для разных этапов")}</small></a>
-                <a href="/account/disputes"><b>{t("Споры")}</b><small>{t("Разногласия по работе специалистов и оплате")}</small></a>
-                <a href="/legal/terms"><b>{t("Оферта")}</b><small>{t("Условия работы платформы")}</small></a>
-                <a href="/legal/privacy"><b>{t("Политика конфиденциальности")}</b><small>{t("Какие данные мы храним и зачем")}</small></a>
+                <Link href="/account/plan"><b>{t("Тариф и лимиты")}</b><small>{t("Сколько проектов и запросов к ИИ доступно")}</small></Link>
+                <Link href="/account/specialist"><b>{t("Карточка специалиста")}</b><small>{t("Чтобы владельцы находили вас в каталоге")}</small></Link>
+                <Link href="/account/playbooks"><b>{t("Мои плейбуки")}</b><small>{t("Ваши приёмы работы с ИИ для разных этапов")}</small></Link>
+                <Link href="/account/disputes"><b>{t("Споры")}</b><small>{t("Разногласия по работе специалистов и оплате")}</small></Link>
+                <Link href="/legal/terms"><b>{t("Оферта")}</b><small>{t("Условия работы платформы")}</small></Link>
+                <Link href="/legal/privacy"><b>{t("Политика конфиденциальности")}</b><small>{t("Какие данные мы храним и зачем")}</small></Link>
               </nav>
             </section>
 

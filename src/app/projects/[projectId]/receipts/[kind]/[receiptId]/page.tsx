@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t, dateLocale } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
@@ -23,7 +25,7 @@ export default function ReceiptPage() {
 
   return (
     <div className={styles.shell}>
-      <header className={styles.top} data-print="hide"><div className={styles.topInner}><a className={styles.back} href={`/projects/${projectId}`}>{t("← Проект")}</a></div></header>
+      <header className={styles.top} data-print="hide"><div className={styles.topInner}><Link className={styles.back} href={`/projects/${projectId}`}>{t("← Проект")}</Link></div></header>
       <main className={styles.container}>
         {error && <p className={`${styles.notice} ${styles.error}`} role="alert">{error}</p>}
         {!receipt && !error && <p className={styles.muted}>{t("Загружаем…")}</p>}

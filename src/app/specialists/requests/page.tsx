@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useCallback, useEffect, useState } from "react";
 import AppHeader from "../../app-header";
 import styles from "../../projects/journey.module.css";
@@ -56,15 +58,15 @@ export default function RequestsBoard() {
           </div>
         </div>
         <nav className={styles.tabs} style={{ position: "static", padding: 0, background: "transparent", marginBottom: 16 }} aria-label={t("Разделы")}>
-          <a className={styles.tab} href="/specialists" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}>{t("Каталог")}</a>
-          <a className={styles.tab} aria-selected="true" href="/specialists/requests" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}>{t("Заявки на этапы")}</a>
+          <Link className={styles.tab} href="/specialists" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}>{t("Каталог")}</Link>
+          <Link className={styles.tab} aria-selected="true" href="/specialists/requests" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}>{t("Заявки на этапы")}</Link>
         </nav>
         <p className={styles.lead} style={{ marginTop: -4 }}>{t("Владельцы описывают, что нужно сделать на этапе. Откликнитесь своей ценой и сроком — если владелец выберет вас, этап откроется сразу, с вашими условиями. Название проекта и его данные видны только после выбора.")}</p>
         {error && <p className={`${styles.notice} ${styles.error}`} role="alert">{error}</p>}
         {board && board.profile !== "published" && (
           <p className={`${styles.notice} ${board.profile === "blocked" ? styles.error : styles.info}`}>
             {board.profile === "blocked" ? t("Карточка скрыта поддержкой — откликаться нельзя.") : t("Чтобы откликаться, опубликуйте карточку в каталоге: по ней владелец решает, кого выбрать.")}{" "}
-            <a className={styles.linkButton} href="/account/specialist">{board.profile === "none" ? t("Создать карточку") : t("Открыть карточку")}</a>
+            <Link className={styles.linkButton} href="/account/specialist">{board.profile === "none" ? t("Создать карточку") : t("Открыть карточку")}</Link>
           </p>
         )}
         {board && (

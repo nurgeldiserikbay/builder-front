@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t, dateLocale } from "@/lib/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api } from "@/lib/api";
@@ -130,7 +132,7 @@ export function TimesheetPanel({ projectId, stageKey, specialistActive }: { proj
                 {payment.payout !== null && ["held", "paid_out"].includes(payment.status) && payment.fee ? (
                   <div className={styles.small}>{t("Специалисту:")}{" "}{formatTenge(payment.payout)}{" "}{t("· комиссия BuildPath:")}{" "}{formatTenge(payment.fee)}</div>
                 ) : null}
-                {canDecide && ["held", "paid_out", "refunded"].includes(payment.status) && <div><a className={styles.small} href={`/projects/${projectId}/receipts/stage/${payment.id}`}>{t("Квитанция об оплате")}</a></div>}
+                {canDecide && ["held", "paid_out", "refunded"].includes(payment.status) && <div><Link className={styles.small} href={`/projects/${projectId}/receipts/stage/${payment.id}`}>{t("Квитанция об оплате")}</Link></div>}
                 {canDecide && (payment.status === "due" || payment.status === "checkout") && (
                   <div style={{ marginTop: 8 }}>
                     {online.payOnline ? (

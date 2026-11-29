@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t, dateLocale } from "@/lib/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -61,7 +63,7 @@ export default function SpecialistPage() {
         {profile && (
           <>
             {profile.own && profile.blocked && <p className={`${styles.notice} ${styles.error}`} role="alert">{t("Поддержка скрыла карточку из каталога: {0}", [profile.blocked.reason ?? ""])}{" "}{t("Исправьте её; опубликовать снова можно после проверки поддержкой.")}</p>}
-            {profile.own && !profile.published && !profile.blocked && <p className={`${styles.notice} ${styles.warn}`}>{t("Карточка скрыта: её видите только вы.")}{" "}<a href="/account/specialist">{t("Опубликовать →")}</a></p>}
+            {profile.own && !profile.published && !profile.blocked && <p className={`${styles.notice} ${styles.warn}`}>{t("Карточка скрыта: её видите только вы.")}{" "}<Link href="/account/specialist">{t("Опубликовать →")}</Link></p>}
             <p className={styles.kicker}>{profile.stages.map((item) => t(item.title)).join(" · ")}</p>
             <h1 className={styles.h1}>{profile.displayName}</h1>
             <p style={{ fontSize: 18, marginTop: 0 }}>{profile.headline}</p>
@@ -70,10 +72,10 @@ export default function SpecialistPage() {
               {profile.hourlyRate !== null ? t(" · от {0} в час", [formatTenge(profile.hourlyRate)]) : ""}{profile.city ? ` · ${profile.city}` : ""}
             </p>
             {canInvite && (
-              <a className={`${styles.button} ${styles.block}`} style={{ margin: "0 0 18px" }}
-                href={`/projects/${target!.projectId}/stages/${target!.stageKey}?inviteProfile=${profile.id}&inviteName=${encodeURIComponent(profile.displayName)}`}>{t("Пригласить на этап")}</a>
+              <Link className={`${styles.button} ${styles.block}`} style={{ margin: "0 0 18px" }}
+                href={`/projects/${target!.projectId}/stages/${target!.stageKey}?inviteProfile=${profile.id}&inviteName=${encodeURIComponent(profile.displayName)}`}>{t("Пригласить на этап")}</Link>
             )}
-            {profile.own && <p><a className={styles.secondary} href="/account/specialist">{t("Изменить карточку")}</a></p>}
+            {profile.own && <p><Link className={styles.secondary} href="/account/specialist">{t("Изменить карточку")}</Link></p>}
             {profile.about && <section className={styles.card}><p className={styles.cardTitle}>{t("О себе")}</p><p style={{ margin: 0, whiteSpace: "pre-line" }}>{profile.about}</p></section>}
             {Boolean(profile.portfolio?.length) && (
               <section className={styles.card} aria-labelledby="works-title">

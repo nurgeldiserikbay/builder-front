@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { t, dateLocale } from "@/lib/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -155,7 +157,7 @@ export default function HistoryPage() {
                   <span className={styles.mapWho}>
                     {item.outcome === "failed" && item.errorCode ? `${errors[item.errorCode] ?? t("не получилось")}. ` : ""}
                     {item.tokens ? t("Токенов: {0}{1}. ", [number((item.tokens.input ?? 0) + (item.tokens.output ?? 0)), typeof item.cost === "number" ? `, ${formatTenge(item.cost)}` : ""]) : ""}
-                    {item.result && <a href={`/projects/${projectId}/stages/${item.stage.key}`}>{t("Открыть этап →")}</a>}
+                    {item.result && <Link href={`/projects/${projectId}/stages/${item.stage.key}`}>{t("Открыть этап →")}</Link>}
                   </span>
                 </div>
               </li>

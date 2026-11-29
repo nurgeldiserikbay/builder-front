@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { tl, type Locale } from "@/lib/i18n";
 import { requestLocale } from "@/lib/request-locale";
 import LanguageSwitch from "./language-switch";
@@ -35,11 +36,11 @@ export default async function HomePage() {
   return (
     <main>
       <header className="topbar">
-        <a className="brand" href="/" aria-label={tl(locale, "BuildPath, главная")}>
+        <Link className="brand" href="/" aria-label={tl(locale, "BuildPath, главная")}>
           <span className="brand-mark" aria-hidden="true">B</span>
           <span>BuildPath</span>
-        </a>
-        <LanguageSwitch /><a className="top-cta" href="/projects">{tl(locale, "Мои проекты")}</a>
+        </Link>
+        <LanguageSwitch /><Link className="top-cta" href="/projects">{tl(locale, "Мои проекты")}</Link>
       </header>
 
       <section className="hero">
@@ -47,7 +48,7 @@ export default async function HomePage() {
           <p className="eyebrow"><span className="status-dot" />{" "}{tl(locale, "ОТ ИДЕИ ДО ГОТОВОГО САЙТА")}</p>
           <h1>{tl(locale, "Расскажите, что вам нужно.")}{" "}<em>{tl(locale, "Остальное разложим по шагам.")}</em></h1>
           <p className="hero-text">{tl(locale, "BuildPath помогает спланировать, создать и проверить сайт прямо в браузере. Не нужны ноутбук, редактор кода или технические знания.")}</p>
-          <a className="hero-cta" href="/projects">{tl(locale, "Создать сайт по шагам →")}</a>
+          <Link className="hero-cta" href="/projects">{tl(locale, "Создать сайт по шагам →")}</Link>
           <div className="preview-state"><span className="state-icon" aria-hidden="true">✳</span><span><strong>{tl(locale, "Что уже работает")}</strong><br />{tl(locale, "Одностраничный сайт, сайт компании и онлайн-запись к мастеру: от цели и текстов с ИИ до публикации, своего домена и специалистов на этапах.")}</span></div>
         </div>
         <aside className="journey-card" aria-label={tl(locale, "Этапы работы над сайтом")}>
@@ -69,17 +70,17 @@ export default async function HomePage() {
       </section>
 
       <section className="tool-section" aria-labelledby="review-tool-title">
-        <a href="/review" className="tool-link">
+        <Link href="/review" className="tool-link">
           <span><span className="tool-tag">{tl(locale, "НОВЫЙ ИНСТРУМЕНТ")}</span><strong id="review-tool-title">{tl(locale, "Сверить сайт с ТЗ, backend и макетом")}</strong><span className="tool-text">{tl(locale, "Сравнение страниц рядом, загрузка макетов и разбор отличий.")}</span></span>
           <span aria-hidden="true" className="tool-cta">{tl(locale, "Открыть сверку →")}</span>
-        </a>
+        </Link>
       </section>
 
       <section className="principles-section">
         <div className="section-heading"><div><p className="eyebrow">{tl(locale, "РАБОТАЕМ ВМЕСТЕ")}</p><h2>{tl(locale, "Вы решаете, каким должен быть результат")}</h2></div><p>{tl(locale, "BuildPath объясняет важные развилки и ведёт работу по сохранённому плану.")}</p></div>
         <div className="principle-grid">{principles.map(([title, description], index) => <article className="principle" key={title}><span className="principle-number">0{index + 1}</span><div><h3>{title}</h3><p>{description}</p></div></article>)}</div>
       </section>
-      <footer><a className="brand footer-brand" href="/"><span className="brand-mark" aria-hidden="true">B</span><span>BuildPath</span></a><span>{tl(locale, "От первой идеи — к понятному результату.")}</span><span><a href="/legal/terms">{tl(locale, "Оферта")}</a> · <a href="/legal/privacy">{tl(locale, "Конфиденциальность")}</a></span></footer>
+      <footer><Link className="brand footer-brand" href="/"><span className="brand-mark" aria-hidden="true">B</span><span>BuildPath</span></Link><span>{tl(locale, "От первой идеи — к понятному результату.")}</span><span><Link href="/legal/terms">{tl(locale, "Оферта")}</Link> · <Link href="/legal/privacy">{tl(locale, "Конфиденциальность")}</Link></span></footer>
     </main>
   );
 }

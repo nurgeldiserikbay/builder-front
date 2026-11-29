@@ -23,12 +23,14 @@ const LANGUAGES = {
   ur: 'Urdu',
 };
 const key = process.env.GEMINI_API_KEY;
-const model = process.env.GEMINI_MODEL ?? 'gemini-3.6-flash';
-const BATCH = Number(process.env.I18N_BATCH ?? 60);
+const model = process.env.GEMINI_MODEL || 'gemini-3.6-flash';
+const BATCH = Number(process.env.I18N_BATCH || 120);
 if (!key) { console.error('Set GEMINI_API_KEY.'); process.exit(1); }
 
 const en = JSON.parse(fs.readFileSync(path.join(dir, 'en.json'), 'utf8'));
 const wanted = process.argv.slice(2).filter((code) => code in LANGUAGES);
+/** The quota ran out (per day, or retries did not help): stop calmly, everything translated so far is already saved. */
+class QuotaExhausted extends Error {}
 const placeholders = (text) => [...text.matchAll(/\{\w+\}/g)].map((match) => match[0]).sort().join(' ');
 
 async function translate(language, items) {
@@ -49,13 +51,29 @@ async function translate(language, items) {
       const payload = await response.json();
       const text = payload.candidates?.[0]?.content?.parts?.map((part) => part.text ?? '').join('') ?? '';
       try { return JSON.parse(text); } catch { if (attempt >= 4) return {}; }
-    } else if (attempt >= 6 || ![429, 500, 502, 503, 504].includes(response.status)) {
-      throw new Error(`Gemini ${response.status}: ${(await response.text()).slice(0, 300)}`);
+    } else {
+      const body = await response.text();
+      if (response.status === 429) {
+        // Gemini says how long to wait (RetryInfo) and which limit was hit (QuotaFailure). A per-day limit will not clear by waiting.
+        let details = [];
+        try { details = JSON.parse(body).error?.details ?? []; } catch { /* plain text */ }
+        const violations = details.flatMap((detail) => detail.violations ?? []);
+        const perDay = violations.some((violation) => /PerDay/i.test(violation.quotaId ?? ''));
+        const delay = Number.parseFloat(details.find((detail) => detail.retryDelay)?.retryDelay ?? '') || 0;
+        if (perDay || attempt >= 6) {
+          const limits = violations.map((violation) => `${violation.quotaId} (${violation.quotaMetric}, limit ${violation.quotaValue ?? '?'})`).join('; ');
+          throw new QuotaExhausted(`Gemini quota exhausted for ${model}: ${limits || body.slice(0, 1500)}`);
+        }
+        await new Promise((resolve) => setTimeout(resolve, Math.max(delay * 1000, 2000 * 2 ** attempt)));
+        continue;
+      }
+      if (attempt >= 6 || ![500, 502, 503, 504].includes(response.status)) throw new Error(`Gemini ${response.status}: ${body.slice(0, 1500)}`);
     }
     await new Promise((resolve) => setTimeout(resolve, 2000 * 2 ** attempt));
   }
 }
 
+async function run() {
 for (const [code, language] of Object.entries(LANGUAGES)) {
   if (wanted.length && !wanted.includes(code)) continue;
   const file = path.join(dir, `${code}.json`);
@@ -74,4 +92,13 @@ for (const [code, language] of Object.entries(LANGUAGES)) {
     fs.writeFileSync(file, `${JSON.stringify(ordered, null, 2)}\n`);
     console.log(`  ${code}: ${Math.min(start + BATCH, missing.length)}/${missing.length}`);
   }
+}
+}
+
+try {
+  await run();
+} catch (error) {
+  if (!(error instanceof QuotaExhausted)) throw error;
+  console.log(`\n${error.message}`);
+  console.log('Stopped: what is translated is saved. Run again when the quota resets, or choose another model (GEMINI_MODEL), or enable billing for the key.');
 }

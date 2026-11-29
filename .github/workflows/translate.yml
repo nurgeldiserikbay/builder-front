@@ -9,6 +9,10 @@ on:
         description: "Languages, space-separated (empty = all): kk zh hi es fr ar bn pt ur"
         required: false
         default: ""
+      model:
+        description: "Gemini model (gemini-3.5-flash-lite has a larger free daily quota)"
+        required: false
+        default: "gemini-3.6-flash"
 
 permissions:
   contents: write
@@ -29,6 +33,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           LANGUAGES: ${{ inputs.languages }}
+          GEMINI_MODEL: ${{ inputs.model }}
         # A stopped or failed run keeps what it translated: the commit step runs anyway.
         run: node scripts/i18n-translate.mjs $LANGUAGES
       - name: Coverage

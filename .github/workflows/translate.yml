@@ -1,8 +1,11 @@
 name: Translate interface
 
-# Run by hand (Actions → Translate interface → Run workflow). Fills the missing texts of src/i18n/<locale>.json with
+# Runs every day after Gemini's free daily quota resets (midnight Pacific time), and by hand (Actions → Translate
+# interface → Run workflow). Each run continues where the previous one stopped; once everything is translated it does nothing. Fills the missing texts of src/i18n/<locale>.json with
 # Gemini and commits the dictionaries to the chosen branch. Needs the repository secret GEMINI_API_KEY.
 on:
+  schedule:
+    - cron: "17 9 * * *"
   workflow_dispatch:
     inputs:
       languages:
@@ -12,7 +15,7 @@ on:
       model:
         description: "Gemini model (gemini-3.5-flash-lite has a larger free daily quota)"
         required: false
-        default: "gemini-3.6-flash"
+        default: "gemini-3.5-flash-lite"
 
 permissions:
   contents: write
@@ -33,7 +36,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           LANGUAGES: ${{ inputs.languages }}
-          GEMINI_MODEL: ${{ inputs.model }}
+          GEMINI_MODEL: ${{ inputs.model || 'gemini-3.5-flash-lite' }}
         # A stopped or failed run keeps what it translated: the commit step runs anyway.
         run: node scripts/i18n-translate.mjs $LANGUAGES
       - name: Coverage

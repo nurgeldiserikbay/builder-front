@@ -1,0 +1,47 @@
+name: Translate interface
+
+# Run by hand (Actions → Translate interface → Run workflow). Fills the missing texts of src/i18n/<locale>.json with
+# Gemini and commits the dictionaries to the chosen branch. Needs the repository secret GEMINI_API_KEY.
+on:
+  workflow_dispatch:
+    inputs:
+      languages:
+        description: "Languages, space-separated (empty = all): kk zh hi es fr ar bn pt ur"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: translate-${{ github.ref }}
+
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Translate
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LANGUAGES: ${{ inputs.languages }}
+        # A stopped or failed run keeps what it translated: the commit step runs anyway.
+        run: node scripts/i18n-translate.mjs $LANGUAGES
+      - name: Coverage
+        if: always()
+        run: node scripts/i18n-check.mjs
+      - name: Commit dictionaries
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/i18n
+          git diff --cached --quiet && { echo "Nothing new."; exit 0; }
+          git commit -m "Translate interface texts (${LANGUAGES:-all languages})"
+          git push
+        env:
+          LANGUAGES: ${{ inputs.languages }}

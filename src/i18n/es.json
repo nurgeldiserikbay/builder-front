@@ -2663,6 +2663,7 @@
   "Посетитель сайта": "Visitante del sitio",
   "Кто что делает в приложении. Роль без единой галочки отмечена «!» — ей нечего делать. Таблица широкая — листайте вбок.": "Quién hace qué en la aplicación. Un rol sin marcas se señala con «!»: no tiene nada que hacer. La tabla es ancha; desplázate hacia los lados.",
   "Схема переходов": "Flujo de pantallas",
+  "Сверху — стартовый экран роли, ниже — экраны, куда можно перейти, по числу нажатий. «↩ ещё N» — переходы назад или вбок. Красным — экраны, куда нельзя попасть, и переходы на экраны другой роли или на несуществующий экран.": "Arriba está la pantalla de inicio del rol; abajo se muestran las pantallas a las que puedes ir, según el número de toques. «↩ N más» son enlaces hacia atrás o hacia los lados. En rojo se marcan las pantallas a las que no se puede acceder y los enlaces a la pantalla de otro rol o a una pantalla inexistente.",
   "С чем работает сервер": "Con qué trabaja el servidor",
   "Из чего состоит система: человек открывает сайт или приложение, оно обращается к серверу, а сервер работает с данными и остальными частями. Подробнее о каждой части — в списке «Из чего состоит» ниже.": "De qué se compone el sistema: una persona abre el sitio web o la aplicación, esta se comunica con el servidor, y el servidor trabaja con los datos y las demás partes. Cada parte se describe en «De qué se compone» más abajo.",
   "Подсветить связи: {0}": "Resaltar conexiones: {0}",

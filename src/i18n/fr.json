@@ -2662,6 +2662,7 @@
   "Посетитель сайта": "Visiteur du site",
   "Кто что делает в приложении. Роль без единой галочки отмечена «!» — ей нечего делать. Таблица широкая — листайте вбок.": "Qui fait quoi dans l'application. Un rôle sans aucune coche est marqué d'un « ! » — il n'a rien à faire. Le tableau est large — faites défiler horizontalement.",
   "Схема переходов": "Flux d'écrans",
+  "Сверху — стартовый экран роли, ниже — экраны, куда можно перейти, по числу нажатий. «↩ ещё N» — переходы назад или вбок. Красным — экраны, куда нельзя попасть, и переходы на экраны другой роли или на несуществующий экран.": "En haut se trouve l'écran de départ du rôle ; en dessous, les écrans accessibles, classés par nombre de clics. « ↩ encore N » indique les retours en arrière ou les redirections latérales. En rouge sont marqués les écrans inaccessibles, ainsi que les liens vers l'écran d'un autre rôle ou vers un écran inexistant.",
   "С чем работает сервер": "Éléments gérés par le serveur",
   "Из чего состоит система: человек открывает сайт или приложение, оно обращается к серверу, а сервер работает с данными и остальными частями. Подробнее о каждой части — в списке «Из чего состоит» ниже.": "De quoi est composé le système : un utilisateur ouvre le site ou l'application, celui-ci communique avec le serveur, et le serveur gère les données et les autres parties. Chaque partie est détaillée dans la liste « De quoi est composé » ci-dessous.",
   "Подсветить связи: {0}": "Mettre en surbrillance les liens : {0}",

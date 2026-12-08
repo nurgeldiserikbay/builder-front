@@ -7,7 +7,8 @@ import { explainError } from "@/lib/journey";
 import styles from "../journey.module.css";
 
 export type QuickProduct = { key: string; name: string; price: number; unit: string | null; available: boolean };
-export type Day = { from: string; to: string } | null;
+/** A working day; a break set on the «Расписание» stage is kept as it is when the hours change here. */
+export type Day = { from: string; to: string; breakFrom?: string; breakTo?: string } | null;
 export type QuickMaster = { key: string; name: string; week: Day[] };
 
 const weekdays = [t("Пн"), t("Вт"), t("Ср"), t("Чт"), t("Пт"), t("Сб"), t("Вс")];
@@ -87,12 +88,12 @@ export function HoursForm<S>({ projectId, masters, onDone }: { projectId: string
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => { setDraft(masters); }, [masters]);
-  const show = (day: Day) => (day ? `${day.from}–${day.to}` : t("выходной"));
+  const show = (day: Day) => (day ? (day.breakFrom && day.breakTo ? t("{0}–{1}, перерыв {2}–{3}", [day.from, day.to, day.breakFrom, day.breakTo]) : `${day.from}–${day.to}`) : t("выходной"));
   const lines = draft.flatMap((master) => {
     const before = masters.find((item) => item.key === master.key)!;
     return master.week.flatMap((day, index) => (show(day) !== show(before.week[index] ?? null) ? [t("{0}, {1}: {2} → {3}", [master.name, weekdays[index], show(before.week[index] ?? null), show(day)])] : []));
   });
-  const invalid = draft.some((master) => master.week.some((day) => day && !(day.from < day.to)));
+  const invalid = draft.some((master) => master.week.some((day) => day && (!(day.from < day.to) || Boolean(day.breakFrom && day.breakTo && !(day.from < day.breakFrom && day.breakTo < day.to)))));
   const setDay = (masterIndex: number, dayIndex: number, day: Day) => {
     setDraft(draft.map((master, at) => (at === masterIndex ? { ...master, week: master.week.map((value, index) => (index === dayIndex ? day : value)) } : master)));
     setConfirm(false);
@@ -125,7 +126,7 @@ export function HoursForm<S>({ projectId, masters, onDone }: { projectId: string
           ))}
         </fieldset>
       ))}
-      {invalid && <p className={styles.small} role="alert">{t("Конец рабочего дня должен быть позже начала.")}</p>}
+      {invalid && <p className={styles.small} role="alert">{t("Конец рабочего дня должен быть позже начала, а перерыв — внутри рабочего дня. Перерыв меняется на этапе «Расписание и запись».")}</p>}
       {!confirm ? (
         <>
           <button className={styles.button} disabled={busy || invalid || lines.length === 0} onClick={() => setConfirm(true)}>{t("Сохранить")}</button>

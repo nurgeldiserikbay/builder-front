@@ -3,16 +3,18 @@
 import { t } from "@/lib/i18n";
 import styles from "../../../journey.module.css";
 
-export type WorkHours = { from: string; to: string };
+/** A working day; breakFrom/breakTo — an optional break (lunch) nobody can book. */
+export type WorkHours = { from: string; to: string; breakFrom?: string; breakTo?: string };
 export type Schedule = {
   timezone: string;
   services: Array<{ name: string; minutes: number }>;
   masters: Array<{ key: string; name: string; services: string[]; week: Array<WorkHours | null> }>;
-  rules: { slotStep: number; minNoticeHours: number; horizonDays: number; cancelHours: number };
+  rules: { slotStep: number; minNoticeHours: number; horizonDays: number; cancelHours: number; bufferMinutes?: number };
 };
 export type ScheduleOptions = { template: Schedule | null; timezones: Array<{ id: string; label: string }>; weekdays: string[]; slotSteps: number[] };
 
 const durations = [15, 20, 30, 40, 45, 60, 75, 90, 120, 150, 180, 240];
+const buffers = [0, 5, 10, 15, 20, 30, 45, 60];
 const number = (value: string, fallback: number) => (/^\d+$/.test(value) ? Number(value) : fallback);
 
 function nextKey(masters: Schedule["masters"]): string {
@@ -101,6 +103,23 @@ export function ScheduleEditor({ value, onChange, options, offerServices, disabl
                       onChange={(event) => setMaster(index, { week: master.week.map((item, i) => (i === dayIndex ? { ...day, to: event.target.value } : item)) })} />
                   </>
                 ) : <span className={styles.small} style={{ gridColumn: "2 / 5" }}>{t("выходной")}</span>}
+                {day && (day.breakFrom !== undefined ? (
+                  <>
+                    <span className={styles.small} style={{ textAlign: "right" }}>{t("перерыв")}</span>
+                    <input className={styles.input} style={{ minWidth: 0, padding: "8px 4px", fontSize: 15 }} type="time" step={900} aria-label={t("{0}: начало перерыва", [options.weekdays[dayIndex]])} value={day.breakFrom} disabled={disabled}
+                      onChange={(event) => setMaster(index, { week: master.week.map((item, i) => (i === dayIndex ? { ...day, breakFrom: event.target.value } : item)) })} />
+                    <span>–</span>
+                    <div style={{ display: "flex", gap: 4, minWidth: 0 }}>
+                      <input className={styles.input} style={{ minWidth: 0, padding: "8px 4px", fontSize: 15 }} type="time" step={900} aria-label={t("{0}: конец перерыва", [options.weekdays[dayIndex]])} value={day.breakTo ?? ""} disabled={disabled}
+                        onChange={(event) => setMaster(index, { week: master.week.map((item, i) => (i === dayIndex ? { ...day, breakTo: event.target.value } : item)) })} />
+                      {!disabled && <button type="button" className={styles.ghost} style={{ minHeight: 36, padding: "0 8px" }} aria-label={t("Убрать перерыв: {0}", [options.weekdays[dayIndex]])}
+                        onClick={() => setMaster(index, { week: master.week.map((item, i) => (i === dayIndex ? { from: day.from, to: day.to } : item)) })}>×</button>}
+                    </div>
+                  </>
+                ) : !disabled && (
+                  <button type="button" className={styles.ghost} style={{ gridColumn: "2 / 5", justifySelf: "start", minHeight: 32, padding: "0 8px" }}
+                    onClick={() => setMaster(index, { week: master.week.map((item, i) => (i === dayIndex ? { ...day, breakFrom: "13:00", breakTo: "14:00" } : item)) })}>{t("+ перерыв")}</button>
+                ))}
               </div>
             ))}
             {!disabled && value.masters.length > 1 && (
@@ -120,6 +139,13 @@ export function ScheduleEditor({ value, onChange, options, offerServices, disabl
           <span className={styles.why}>{t("Через сколько минут показывать варианты начала: 10:00, 10:30…")}</span>
           <select className={styles.input} value={value.rules.slotStep} disabled={disabled} onChange={(event) => set({ rules: { ...value.rules, slotStep: Number(event.target.value) } })}>
             {options.slotSteps.map((step) => <option key={step} value={step}>{step}{" "}{t("мин")}</option>)}
+          </select>
+        </label>
+        <label className={styles.field}>
+          <span className={styles.label}>{t("Пауза между клиентами")}</span>
+          <span className={styles.why}>{t("Время после каждой записи на уборку и подготовку: следующего клиента на него не запишут.")}</span>
+          <select className={styles.input} value={value.rules.bufferMinutes ?? 0} disabled={disabled} onChange={(event) => set({ rules: { ...value.rules, bufferMinutes: Number(event.target.value) } })}>
+            {buffers.map((minutes) => <option key={minutes} value={minutes}>{minutes ? t("{0} мин", [minutes]) : t("без паузы")}</option>)}
           </select>
         </label>
         <label className={styles.field}>

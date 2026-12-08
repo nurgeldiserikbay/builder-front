@@ -7,14 +7,17 @@ import { ApiError, api } from "@/lib/api";
 import { explainError } from "@/lib/journey";
 import styles from "../../journey.module.css";
 import { MastersPanel } from "./masters-panel";
+import { OwnerBookingPanel, TimeOffPanel } from "./booking-admin";
 import AppHeader from "../../../app-header";
 
 type Booking = {
   id: string; serviceName: string; minutes: number; price: string | null; masterName: string; startsAt: string; endsAt: string; timezone: string;
   clientName: string; clientPhone: string; comment: string | null; status: "booked" | "cancelled_by_client" | "cancelled_by_owner" | "done" | "no_show"; telegramStatus: string; createdAt: string;
-  reminderStatus: "pending" | "sending" | "sent" | "failed" | "skipped" | null; reminderAt: string | null;
+  reminderStatus: "pending" | "sending" | "sent" | "failed" | "skipped" | null; reminderAt: string | null; source?: "site" | "owner";
 };
 type Data = { bookings: Booking[]; live: boolean; siteUrl: string | null; siteName: string; emailReminders: boolean };
+/** After a cancellation: whether the client got an e-mail, otherwise whom to call. */
+type CancelNotice = { emailed: boolean; clientName: string; clientPhone: string };
 
 const statusText: Record<Booking["status"], string> = {
   booked: t("записан"), cancelled_by_client: t("отменил клиент"), cancelled_by_owner: t("вы отменили"), done: t("пришёл"), no_show: t("не пришёл"),
@@ -44,6 +47,12 @@ const reminderLabel = (booking: Booking): string | null => {
   return null;
 };
 
+/** A message for the client the owner cancelled, ready to send in WhatsApp. */
+function cancelText(booking: Booking, siteName: string, reason: string | null): string {
+  const day = new Date(booking.startsAt).toLocaleDateString(dateLocale(), { timeZone: booking.timezone, weekday: "long", day: "numeric", month: "long" });
+  return t("Здравствуйте, {0}! К сожалению, «{1}» отменяет вашу запись: {2}, {3} в {4}.{5} Давайте подберём другое время?", [booking.clientName, siteName, booking.serviceName, day, clock(booking.startsAt, booking.timezone), reason ? ` ${reason}.` : ""]);
+}
+
 const clock = (value: string, timeZone: string) => new Date(value).toLocaleTimeString(dateLocale(), { timeZone, hour: "2-digit", minute: "2-digit" });
 
 export default function BookingsPage() {
@@ -63,11 +72,16 @@ export default function BookingsPage() {
   }, [projectId, scope, router]);
   useEffect(() => { setData(null); void load(); }, [load]);
 
-  async function mark(booking: Booking, status: "cancelled_by_owner" | "done" | "no_show") {
-    if (status === "cancelled_by_owner" && !window.confirm(t("Отменить запись {0}? Время снова станет свободным. Клиенту сообщите сами — позвоните по номеру {1}.", [booking.clientName, booking.clientPhone]))) return;
-    setBusy(booking.id); setError("");
-    try { await api(`/projects/${projectId}/bookings/${booking.id}/status`, { method: "POST", body: JSON.stringify({ status }) }); await load(); }
-    catch (caught) { setError(explainError(caught)); } finally { setBusy(""); }
+  const [cancelling, setCancelling] = useState<{ id: string; reason: string } | null>(null);
+  const [notice, setNotice] = useState<(CancelNotice & { text: string }) | null>(null);
+
+  async function mark(booking: Booking, status: "cancelled_by_owner" | "done" | "no_show", reason: string | null = null) {
+    setBusy(booking.id); setError(""); setNotice(null);
+    try {
+      const result = await api<Data & { cancelNotice?: CancelNotice | null }>(`/projects/${projectId}/bookings/${booking.id}/status`, { method: "POST", body: JSON.stringify(reason ? { status, reason } : { status }) });
+      if (result.cancelNotice) setNotice({ ...result.cancelNotice, text: cancelText(booking, data?.siteName ?? "", reason) });
+      setCancelling(null); await load();
+    } catch (caught) { setError(explainError(caught)); } finally { setBusy(""); }
   }
 
   const groups = new Map<string, Booking[]>();
@@ -81,7 +95,7 @@ export default function BookingsPage() {
         <p className={styles.kicker}>{t("Онлайн-запись")}</p>
         <h1 className={styles.h1}>{t("Записи клиентов")}</h1>
         <p className={styles.small} style={{ margin: "0 0 12px" }}>
-          {t("Новые записи и отмены приходят вам в Telegram. Если отменяете запись здесь, позвоните клиенту — сам он сообщения не получит.")}
+          {t("Новые записи и отмены приходят вам в Telegram. Если вы отмените запись, клиент, оставивший почту, получит письмо; остальным мы подскажем позвонить или написать.")}
           {data && (data.emailReminders
             ? t(" Клиенты, которые оставили почту, получат напоминание перед визитом (обычно за сутки). Остальным можно напомнить в WhatsApp кнопкой у записи.")
             : t(" Напомнить клиенту о визите можно в WhatsApp кнопкой у записи — текст подставится сам."))}
@@ -92,6 +106,18 @@ export default function BookingsPage() {
           <button type="button" aria-pressed={scope === "past"} onClick={() => setScope("past")}>{t("Прошедшие")}</button>
         </div>
         {error && <p className={`${styles.notice} ${styles.error}`} role="alert">{error}</p>}
+        {notice && (
+          <div className={`${styles.notice} ${notice.emailed ? styles.success : styles.warn}`} role="status">
+            {notice.emailed
+              ? t("Запись отменена. {0} получит письмо об отмене со ссылкой, чтобы выбрать другое время.", [notice.clientName])
+              : <>
+                {t("Запись отменена. {0} не оставил(а) почту и об отмене не знает — сообщите сами:", [notice.clientName])}{" "}
+                <a href={`tel:${notice.clientPhone.replace(/[^\d+]/g, "")}`}>{notice.clientPhone}</a>
+                {whatsappNumber(notice.clientPhone) && <>{" · "}<a href={`https://wa.me/${whatsappNumber(notice.clientPhone)}?text=${encodeURIComponent(notice.text)}`} target="_blank" rel="noopener">{t("Написать в WhatsApp")}</a></>}
+              </>}
+          </div>
+        )}
+        {data?.live && scope === "upcoming" && <OwnerBookingPanel projectId={projectId} onDone={() => void load()} />}
         {!data && !error && <p className={styles.muted}>{t("Загружаем…")}</p>}
         {data && !data.live && <div className={`${styles.notice} ${styles.info}`}>{t("Сайт не опубликован, поэтому новых записей не будет. Опубликуйте его на странице проекта.")}</div>}
         {data && data.bookings.length === 0 && <div className={`${styles.notice} ${styles.info}`}>{scope === "upcoming" ? t("Предстоящих записей нет.") : t("Прошедших записей нет.")}</div>}
@@ -109,7 +135,7 @@ export default function BookingsPage() {
                     <span className={styles.small}>{statusText[booking.status]}</span>
                   </div>
                   <p style={{ margin: "6px 0 2px" }}><strong>{booking.serviceName}</strong>{booking.price ? ` · ${booking.price}` : ""}</p>
-                  <p className={styles.small} style={{ margin: 0 }}>{t("Мастер:")}{" "}{booking.masterName}</p>
+                  <p className={styles.small} style={{ margin: 0 }}>{t("Мастер:")}{" "}{booking.masterName}{booking.source === "owner" ? ` · ${t("записали вы")}` : ""}</p>
                   <p style={{ margin: "6px 0" }}>{booking.clientName} · <a href={`tel:${booking.clientPhone.replace(/[^\d+]/g, "")}`} style={{ color: "var(--brand-ink)", fontWeight: 700 }}>{booking.clientPhone}</a></p>
                   {booking.comment && <p className={styles.small} style={{ margin: "0 0 6px", whiteSpace: "pre-wrap" }}>«{booking.comment}»</p>}
                   {active && !started && reminderLabel(booking) && <p className={styles.small} style={{ margin: "0 0 6px" }}>{reminderLabel(booking)}</p>}
@@ -118,7 +144,7 @@ export default function BookingsPage() {
                     {active && !started && whatsappNumber(booking.clientPhone) && data && (
                       <a className={styles.secondary} href={`https://wa.me/${whatsappNumber(booking.clientPhone)}?text=${encodeURIComponent(reminderText(booking, data.siteName))}`} target="_blank" rel="noopener">{t("Напомнить в WhatsApp")}</a>
                     )}
-                    {active && !started && <button className={styles.danger} disabled={Boolean(busy)} onClick={() => void mark(booking, "cancelled_by_owner")}>{t("Отменить")}</button>}
+                    {active && !started && cancelling?.id !== booking.id && <button className={styles.danger} disabled={Boolean(busy)} onClick={() => setCancelling({ id: booking.id, reason: "" })}>{t("Отменить")}</button>}
                     {started && ["booked", "done", "no_show"].includes(booking.status) && (
                       <>
                         <button className={styles.ghost} aria-pressed={booking.status === "done"} disabled={Boolean(busy)} onClick={() => void mark(booking, "done")}>{t("Пришёл")}</button>
@@ -126,11 +152,25 @@ export default function BookingsPage() {
                       </>
                     )}
                   </div>
+                  {cancelling?.id === booking.id && (
+                    <div className={styles.item} style={{ marginTop: 8 }}>
+                      <label className={styles.field}>
+                        <span className={styles.label}>{t("Причина для клиента (необязательно)")}</span>
+                        <input className={styles.input} value={cancelling.reason} maxLength={300} placeholder={t("Например: мастер заболел")} onChange={(event) => setCancelling({ id: booking.id, reason: event.target.value })} />
+                      </label>
+                      <p className={styles.small} style={{ margin: 0 }}>{t("Время снова станет свободным.")}</p>
+                      <div className={styles.row}>
+                        <button className={styles.danger} disabled={Boolean(busy)} onClick={() => void mark(booking, "cancelled_by_owner", cancelling.reason.trim() || null)}>{t("Отменить запись")}</button>
+                        <button className={styles.ghost} disabled={Boolean(busy)} onClick={() => setCancelling(null)}>{t("Не отменять")}</button>
+                      </div>
+                    </div>
+                  )}
                 </article>
               );
             })}
           </section>
         ))}
+        {data?.live && <TimeOffPanel projectId={projectId} onChange={() => void load()} />}
         <MastersPanel projectId={projectId} />
       </main>
     </div>

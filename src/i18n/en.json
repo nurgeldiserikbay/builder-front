@@ -4915,5 +4915,9 @@
  "Группа в Telegram отключена от проекта": "The Telegram group is disconnected from the project",
  "Группа уже подключена. Чтобы подключить другую, сначала отключите эту.": "A group is already connected. To connect another one, disconnect this one first.",
  "Подключать группу может владелец или администратор проекта.": "Only the project owner or an administrator can connect a group.",
- "Группа уже отключена.": "The group is already disconnected."
+ "Группа уже отключена.": "The group is already disconnected.",
+ "Время можно добавить только за последние 14 дней и только уже отработанное: запись должна закончиться не позже, чем сейчас.": "Time can be added only for the last 14 days and only for work already done: the entry must end no later than now.",
+ "С этой записью время превысит лимит часов на этапе. Попросите владельца увеличить лимит.": "With this entry the time would go over the stage's hour limit. Ask the owner to raise the limit.",
+ "С этой записью время за неделю превысит недельный лимит часов. Попросите владельца увеличить лимит.": "With this entry the week's time would go over the weekly hour limit. Ask the owner to raise the limit.",
+ "Вместе с этапом будет принято непроверенное время специалистов: {0} мин (вручную внесено {1} мин), к оплате добавится {2}. Проверьте записи в табеле этапа.": "Accepting the stage also accepts specialists' time nobody has reviewed: {0} min ({1} min entered by hand), adding {2} to the payments due. Check the entries in the stage timesheet."
 }

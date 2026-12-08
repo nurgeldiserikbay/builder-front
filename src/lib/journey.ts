@@ -114,6 +114,8 @@ export type StageDetail = {
     canEdit: boolean; canAccept: boolean; canReopen: boolean; canImport: boolean; optional?: string | null; canSkip?: boolean;
     /** Unsettled requests from this stage to earlier ones and to it from later ones. */
     requests?: { outgoing: StageRequestRef[]; incoming: StageRequestRef[] }; inputsReady: boolean; changesPending?: boolean; canOverrideReview?: boolean;
+    /** Hourly specialist time nobody has reviewed: accepting the stage accepts it too (owner and managers only). */
+    pendingTime?: { minutes: number; manualMinutes: number; amount: number } | null;
     contract?: { explanation: string } | null;
     waitingBranches?: Array<{ stageKey: string; title: string; sourceKey: string; sourceTitle: string }>;
     impact?: { opens: Array<{ key: string; title: string }>; willNotify: Array<{ key: string; title: string; status: string }> };
@@ -140,7 +142,9 @@ const messages: Record<string, string> = {
   API_WAKING_UP: t("Сервер просыпается после простоя — это до минуты. Подождите немного и повторите."),
   AI_ALREADY_RUNNING: t("ИИ уже выполняет запрос в этом проекте. Дождитесь ответа — повторный запрос оплачивается отдельно."),
   TIME_ENTRY_OVERLAPS: t("На это время уже есть запись. Одно и то же время нельзя учесть дважды."),
-  TIME_ENTRY_DATE_INVALID: t("Время можно добавить только за последние 14 дней и не в будущем."),
+  TIME_ENTRY_DATE_INVALID: t("Время можно добавить только за последние 14 дней и только уже отработанное: запись должна закончиться не позже, чем сейчас."),
+  TIME_LIMIT_REACHED: t("С этой записью время превысит лимит часов на этапе. Попросите владельца увеличить лимит."),
+  TIME_WEEKLY_LIMIT_REACHED: t("С этой записью время за неделю превысит недельный лимит часов. Попросите владельца увеличить лимит."),
   TECHPLAN_OUTDATED: t("Технический план устарел: предыдущие этапы изменились. Обновите план и проверьте его."),
   CHANGE_ALREADY_DECIDED: t("По этому изменению уже приняли решение. Обновите страницу."),
   PROJECT_STATUS_CONFLICT: t("Статус проекта уже изменился. Обновите страницу."),

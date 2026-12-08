@@ -318,11 +318,13 @@ export default function StagePage() {
     for (const finding of detail.review.ai?.findings ?? []) if (finding.target) (reviewFlags[finding.target] ??= []).push({ id: finding.id, severity: finding.severity, where: finding.where, message: finding.message, fix: finding.fix, advice: true });
   }
   const outputsMissing = (detail.outputs?.items ?? []).filter((item) => item.level === "required" && !item.met).length;
+  // Accepting the stage also accepts specialists' time nobody has reviewed: the owner sees it before pressing «Принять».
+  const pendingTimeText = stage.pendingTime ? t("Вместе с этапом будет принято непроверенное время специалистов: {0} мин (вручную внесено {1} мин), к оплате добавится {2}. Проверьте записи в табеле этапа.", [stage.pendingTime.minutes, stage.pendingTime.manualMinutes, formatTenge(stage.pendingTime.amount)]) : "";
   const acceptReason = stage.blockingComments ? t("Есть открытые блокирующие замечания — их нужно закрыть до приёмки.") : outputsMissing ? t("Этап ещё не отдаёт следующим этапам всё обязательное — смотрите «Что получит следующий этап».") : reviewBlocked ? t("Проверка качества нашла блокирующие замечания — исправьте их или объясните, почему этап можно принять.") : stage.waitingBranches?.length ? t("Ждём решения по изменениям (вверху страницы).") : stage.changesPending ? t("Сначала решите по изменению предыдущего этапа (вверху страницы).") : dirty ? t("Сначала сохраните изменения.")
     : !stage.inputsReady ? t("Сначала примите предыдущие этапы.")
       : detail.issues.length > 0 ? t("Заполните то, чего не хватает (список выше).")
         : failedRequired.length > 0 ? t("Исправьте непройденные проверки.")
-          : !detail.current ? t("Сначала сделайте черновик.") : [stage.acceptExplanation, impactText].filter(Boolean).join(" ");
+          : !detail.current ? t("Сначала сделайте черновик.") : [stage.acceptExplanation, impactText, pendingTimeText].filter(Boolean).join(" ");
 
   return (
     <Shell projectId={projectId} title={stage.title}>

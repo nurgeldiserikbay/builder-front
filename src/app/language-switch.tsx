@@ -21,8 +21,8 @@ function saveToAccount(locale: Locale) {
 export default function LanguageSwitch({ style }: { style?: React.CSSProperties }) {
   const current = getLocale();
   return (
-    <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 14, ...style }}>
-      <span aria-hidden="true" style={{ fontSize: 16 }}>🌐</span>
+    <label className="lang-switch" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 14, ...style }}>
+      <span className="lang-icon" aria-hidden="true" style={{ fontSize: 16 }}>🌐</span>
       <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Language / Язык / Тіл</span>
       <select value={current} suppressHydrationWarning
         onChange={(event) => { const next = event.target.value as Locale; if (next !== current) switchLocale(next, saveToAccount); }}

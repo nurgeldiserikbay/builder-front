@@ -14,7 +14,7 @@ export type StageStatus = "locked" | "ready" | "awaiting_lead" | "in_progress" |
 export type ArtifactType = "story" | "brief" | "paths" | "idea" | "process" | "suggestions" | "concept" | "offer" | "content" | "design" | "site" | "schedule" | "techplan" | "contracts" | "roadmap" | "testplan" | "launch" | "sitemap" | "catalog" | "features" | "screens" | "handoff" | "module";
 
 export type CatalogType = {
-  key: "landing" | "company_site"; title: string; description: string; goodFor: string; examples: string[]; resultExplanation: string;
+  key: "landing" | "company_site" | "multipage" | "store" | "booking" | "web_app"; title: string; description: string; goodFor: string; examples: string[]; resultExplanation: string;
   stages: Array<{ key: string; title: string; outcome: string; importHint: string | null }>;
 };
 

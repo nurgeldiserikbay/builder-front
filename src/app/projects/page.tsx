@@ -3,12 +3,13 @@
 import Link from "next/link";
 
 import { t, getLocale, dateLocale } from "@/lib/i18n";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError, api } from "@/lib/api";
 import { isPlanMessage, explainError, statusTone, type CatalogType, type StageStatus } from "@/lib/journey";
 import { dueText, inboxLine, type Inbox } from "@/lib/inbox";
 import { formatTenge } from "@/lib/money";
+import { clearWizardDraft, readWizardDraft, saveWizardDraft } from "@/lib/wizard-draft";
 import styles from "./journey.module.css";
 import AppHeader from "../app-header";
 
@@ -44,6 +45,7 @@ const ANALYSIS = "__analysis" as const;
 type Answers = { appointments?: boolean; products?: boolean; accounts?: boolean; size?: "one" | "few" | "many" };
 type TypeQuestion = { key: keyof Answers; question: string; hint: string; options: Array<{ value: string; label: string }> };
 type Suggestion = { questions: TypeQuestion[]; hinted: Answers; answers: Answers; suggestion: { type: CatalogType["key"]; reason: string; alternatives: Array<CatalogType["key"]> } | null; missing: string[] };
+type PlanUsage = { used: number; limit: number };
 const projectStatus: Record<string, string> = { draft: t("Черновик"), active: t("В работе"), paused: t("На паузе"), completed: t("Завершён"), archived: t("В архиве"), live: t("Опубликован"), cancelled: t("Отменён") };
 
 export default function ProjectsPage() {
@@ -66,37 +68,76 @@ export default function ProjectsPage() {
   // «Расскажите о своём деле»: the story, the owner's answers and the type the server suggests from them.
   const [story, setStory] = useState("");
   const [answers, setAnswers] = useState<Answers>({});
-  const [suggested, setSuggested] = useState<Suggestion | null>(null);
+  // The suggestion together with the story and answers it was made for: an older one never decides the type.
+  const [suggested, setSuggested] = useState<(Suggestion & { madeFor: string }) | null>(null);
+  const [suggestFailed, setSuggestFailed] = useState("");
+  const [suggestTry, setSuggestTry] = useState(0);
   const [pickYourself, setPickYourself] = useState(false);
   const [filter, setFilter] = useState<Filter>("open");
-  const [aiUsage, setAiUsage] = useState<{ used: number; limit: number } | null>(null);
+  const [aiUsage, setAiUsage] = useState<PlanUsage | null>(null);
+  const [places, setPlaces] = useState<PlanUsage | null>(null);
   const [inbox, setInbox] = useState<Inbox | null>(null);
+  const [inboxFailed, setInboxFailed] = useState(false);
+  const [partial, setPartial] = useState(false);
   const [estimate, setEstimate] = useState<RouteEstimate | null>(null);
+  const [estimateFailed, setEstimateFailed] = useState(false);
+  const [createError, setCreateError] = useState("");
+  const createErrorRef = useRef<HTMLDivElement>(null);
+  // Whose draft of the wizard this is: the signed-in person and their workspace. Null until it is read.
+  const [draftOwner, setDraftOwner] = useState<string | null>(null);
+
+  const loadPlan = useCallback(() => api<{ usage: Array<{ key: string; used: number; limit: number }> }>("/me/plan").then((plan) => {
+    setAiUsage(plan.usage.find((item) => item.key === "aiPerMonth") ?? null);
+    setPlaces(plan.usage.find((item) => item.key === "projects") ?? null);
+  }).catch(() => undefined), []);
+  const loadInbox = useCallback(() => {
+    setInboxFailed(false);
+    return api<Inbox>("/me/inbox").then(setInbox).catch(() => setInboxFailed(true));
+  }, []);
 
   useEffect(() => {
     (async () => {
       try {
-        const [workspaces, catalog, mine, master, team] = await Promise.all([
+        let incomplete = false;
+        const orEmpty = <T,>(empty: T) => (caught: unknown): T => {
+          if (caught instanceof ApiError && caught.status === 401) throw caught;
+          incomplete = true;
+          return empty;
+        };
+        const [me, workspaces, catalog, mine, master, team] = await Promise.all([
+          api<{ id: string }>("/me"),
           api<Workspace[]>("/workspaces"),
           api<{ version: string; projectTypes: CatalogType[] }>("/journey/catalog"),
           api<Assignment[]>("/me/assignments"),
-          api<{ places: Array<{ accessId: string }> }>("/me/master-bookings").catch(() => ({ places: [] })),
-          api<TeamProject[]>("/me/team-projects").catch(() => []),
+          api<{ places: Array<{ accessId: string }> }>("/me/master-bookings").catch(orEmpty({ places: [] as Array<{ accessId: string }> })),
+          api<TeamProject[]>("/me/team-projects").catch(orEmpty([] as TeamProject[])),
         ]);
         setTeamProjects(team);
-        api<Inbox>("/me/inbox").then(setInbox).catch(() => undefined);
-        api<{ usage: Array<{ key: string; used: number; limit: number }> }>("/me/plan").then((plan) => setAiUsage(plan.usage.find((item) => item.key === "aiPerMonth") ?? null)).catch(() => undefined);
+        setPartial(incomplete);
+        void loadInbox();
+        void loadPlan();
         if (new URLSearchParams(window.location.search).get("new") === "1") setCreating(true);
         setMasterPlaces(master.places.length);
         setTypes(catalog.projectTypes);
         setAssignments(mine);
         const first = workspaces[0] ?? null;
         setWorkspace(first);
+        const owner = `${me.id}:${first?.id ?? ""}`;
+        const draft = readWizardDraft(owner);
+        if (draft) {
+          const known = draft.typeKey === ANALYSIS || catalog.projectTypes.some((item) => item.key === draft.typeKey);
+          setStory(draft.story); setAnswers(draft.answers as Answers); setName(draft.name); setSiteLocale(draft.siteLocale);
+          setStart(draft.start); setPickYourself(draft.pickYourself);
+          setTypeKey(known ? draft.typeKey as CatalogType["key"] | typeof ANALYSIS : null);
+          setStep(draft.step > 2 && !known ? 2 : draft.step);
+          if (draft.open) setCreating(true);
+        }
+        setDraftOwner(owner);
         if (first) {
           const list = await api<Project[]>(`/projects?workspaceId=${encodeURIComponent(first.id)}&limit=100`);
           // Projects without a route are «Только анализ»: code analysis and site checks, no development stages.
           setProjects(list.filter((project) => project.projectType || project.startMode === "analysis_only"));
-          if (!list.some((project) => project.projectType) && mine.length === 0 && master.places.length === 0 && team.length === 0) setCreating(true);
+          if (!incomplete && !list.some((project) => project.projectType) && mine.length === 0 && master.places.length === 0 && team.length === 0) setCreating(true);
         }
       } catch (caught) {
         if (caught instanceof ApiError && caught.status === 401) { router.replace(`/login?next=${encodeURIComponent(window.location.pathname)}`); return; }
@@ -105,49 +146,105 @@ export default function ProjectsPage() {
         setLoading(false);
       }
     })();
-  }, [router]);
+  }, [router, loadInbox, loadPlan]);
 
+  // Every change of the wizard is kept on this device, so a reload, a trip to the plan page or a lost connection costs nothing.
   useEffect(() => {
-    if (!creating || step !== 2) return;
+    if (!draftOwner) return;
+    if (!story.trim() && !name.trim() && !typeKey && !Object.keys(answers).length) { clearWizardDraft(draftOwner); return; }
+    saveWizardDraft(draftOwner, { open: creating, step, story, answers, name, siteLocale, start, typeKey, pickYourself });
+  }, [draftOwner, creating, step, story, answers, name, siteLocale, start, typeKey, pickYourself]);
+
+  // Places may be freed in another tab or on the plan page: ask again when the wizard opens, before creating and on return.
+  useEffect(() => {
+    if (!creating || (step !== 1 && step !== 4)) return;
+    void loadPlan();
+    const again = () => { if (document.visibilityState === "visible") void loadPlan(); };
+    document.addEventListener("visibilitychange", again);
+    return () => document.removeEventListener("visibilitychange", again);
+  }, [creating, step, loadPlan]);
+
+  useEffect(() => { if (createError) { createErrorRef.current?.focus(); createErrorRef.current?.scrollIntoView({ block: "center" }); } }, [createError]);
+
+  const suggestionFor = JSON.stringify([story.trim(), answers]);
+  useEffect(() => {
+    if (!creating || step !== 2 || pickYourself) return;
     let cancelled = false;
+    setSuggestFailed("");
+    // Until the answer for exactly these answers arrives there is no chosen type, so «Дальше» stays closed.
+    setTypeKey(null);
     api<Suggestion>("/journey/type-suggestion", { method: "POST", body: JSON.stringify({ description: story.trim(), answers }) })
       .then((result) => {
         if (cancelled) return;
-        setSuggested(result);
-        // The suggestion is the choice until the owner picks a type themselves.
-        if (!pickYourself) setTypeKey(result.suggestion?.type ?? null);
+        setSuggested({ ...result, madeFor: suggestionFor });
+        setTypeKey(result.suggestion?.type ?? null);
       })
-      .catch((caught) => { if (!cancelled) setError(explainError(caught)); });
+      .catch((caught) => { if (!cancelled) setSuggestFailed(explainError(caught)); });
     return () => { cancelled = true; };
-  }, [creating, step, story, answers, pickYourself]);
+  }, [creating, step, story, answers, pickYourself, suggestionFor, suggestTry]);
+  const suggestionReady = suggested?.madeFor === suggestionFor;
 
   const type = types.find((item) => item.key === typeKey) ?? null;
+  const startOptions = type ? type.stages.filter((stage, index) => index > 0 && stage.importHint) : [];
+  // A starting stage chosen for another type of project does not carry over.
+  const startKey = startOptions.some((stage) => stage.key === start) ? start : "";
   // What the chosen route costs before anything is created: AI requests (and tenge once prices are set) from the start.
   useEffect(() => {
     if (step !== 4 || !type) return;
     let alive = true;
-    const params = new URLSearchParams({ projectType: type.key, ...(start ? { startStageKey: start } : {}) });
-    api<RouteEstimate>(`/journey/estimate?${params}`).then((value) => { if (alive) setEstimate(value); }).catch(() => { if (alive) setEstimate(null); });
+    setEstimate(null);
+    setEstimateFailed(false);
+    const params = new URLSearchParams({ projectType: type.key, ...(startKey ? { startStageKey: startKey } : {}) });
+    api<RouteEstimate>(`/journey/estimate?${params}`).then((value) => { if (alive) setEstimate(value); }).catch(() => { if (alive) setEstimateFailed(true); });
     return () => { alive = false; };
-  }, [step, type, start]);
-  const startOptions = type ? type.stages.filter((stage, index) => index > 0 && stage.importHint) : [];
+  }, [step, type, startKey]);
 
   const analysisOnly = typeKey === ANALYSIS;
+  // Analysis projects do not take a place on the plan.
+  const noPlaces = !analysisOnly && Boolean(places && places.used >= places.limit);
+  const shownAnswers: Answers = { ...(suggested?.madeFor.startsWith(JSON.stringify([story.trim()]).slice(0, -1) + ",") ? suggested.hinted : {}), ...answers };
+  // One project is one kind of product for now: say what will not be in it before it is created.
+  const leftOut = type?.key === "booking" && shownAnswers.products ? t("Каталог с корзиной и заказами в этот проект не войдёт: запись и магазин пока не объединяются в одном проекте.")
+    : type?.key === "store" && shownAnswers.appointments ? t("Онлайн-запись в этот проект не войдёт: запись и магазин пока не объединяются в одном проекте.")
+    : type && type.key !== "web_app" && shownAnswers.accounts ? t("Личных кабинетов в этом проекте не будет: они есть только в веб-приложении.") : "";
+  const shortBy = estimate && aiUsage && aiUsage.limit > 0 ? Math.max(0, estimate.requests.max - Math.max(0, aiUsage.limit - aiUsage.used)) : 0;
+
+  function startOver() {
+    setStory(""); setAnswers({}); setName(""); setStart(""); setTypeKey(null); setPickYourself(false); setSuggested(null); setCreateError(""); setStep(1);
+  }
+  const placesNotice = noPlaces && places && (
+    <div className={`${styles.notice} ${styles.info}`} style={{ margin: "14px 0" }}>
+      <b>{t("Занято мест для проектов: {0} из {1}.", [places.used, places.limit])}</b>{" "}
+      {t("Создать ещё один получится, когда место освободится. Всё, что вы здесь напишете, сохранится на этом устройстве.")}
+      <div className={styles.row} style={{ marginTop: 10 }}>
+        <button type="button" className={styles.secondary} onClick={() => { setFilter("open"); setCreating(false); }}>{t("Выбрать проект для архива")}</button>
+        <Link className={styles.secondary} href="/account/plan">{t("Посмотреть тариф")}</Link>
+      </div>
+    </div>
+  );
+  const createErrorBox = createError && (
+    <div ref={createErrorRef} tabIndex={-1} role="alert" className={`${styles.notice} ${styles.error}`} style={{ marginTop: 14 }}>
+      {createError}{isPlanMessage(createError) && <> <Link href="/account/plan" style={{ color: "inherit", fontWeight: 700 }}>{t("Открыть тариф →")}</Link></>}
+    </div>
+  );
 
   async function create() {
     if (!workspace || (!type && !analysisOnly)) return;
     setBusy(true);
-    setError("");
+    setCreateError("");
     try {
       const project = await api<Project>("/projects", {
         method: "POST",
         body: JSON.stringify(analysisOnly
           ? { workspaceId: workspace.id, name: name.trim(), startMode: "analysis_only", locale: getLocale() }
-          : { workspaceId: workspace.id, name: name.trim(), startMode: "build", locale: siteLocale, projectType: type!.key, ...(start ? { startStageKey: start } : {}), ...(story.trim() ? { summary: story.trim() } : {}) }),
+          : { workspaceId: workspace.id, name: name.trim(), startMode: "build", locale: siteLocale, projectType: type!.key, ...(startKey ? { startStageKey: startKey } : {}), ...(story.trim() ? { summary: story.trim() } : {}) }),
       });
+      if (draftOwner) clearWizardDraft(draftOwner);
+      setDraftOwner(null);
       router.push(analysisOnly ? `/projects/${project.id}/analysis` : `/projects/${project.id}`);
     } catch (caught) {
-      setError(explainError(caught));
+      setCreateError(explainError(caught));
+      void loadPlan();
       setBusy(false);
     }
   }
@@ -157,6 +254,7 @@ export default function ProjectsPage() {
       <AppHeader />
       <main className={`${styles.container} ${creating ? "" : styles.wide}`}>
         {error && <p className={`${styles.notice} ${styles.error}`} role="alert">{error}{isPlanMessage(error) && <> <Link href="/account/plan" style={{ color: "inherit", fontWeight: 700 }}>{t("Открыть тариф →")}</Link></>}</p>}
+        {partial && !creating && <p className={`${styles.notice} ${styles.info}`} role="status">{t("Часть данных не загрузилась, список ниже может быть неполным.")} <button type="button" className={styles.linkButton} onClick={() => window.location.reload()}>{t("Повторить")}</button></p>}
         {loading && <p className={styles.muted}>{t("Загружаем ваши проекты…")}</p>}
 
         {!loading && !creating && (() => {
@@ -181,7 +279,7 @@ export default function ProjectsPage() {
                 <p className={styles.kicker}>{!workspace || workspace.name === "My workspace" ? t("Моё пространство") : workspace.name}</p>
                 <h1 className={styles.h1}>{t("Проекты")}</h1>
               </div>
-              <button className={styles.button} onClick={() => { setCreating(true); setStep(1); }}>
+              <button className={styles.button} onClick={() => setCreating(true)}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
                 {t("Новый проект")}
               </button>
@@ -189,10 +287,12 @@ export default function ProjectsPage() {
 
             <div className={styles.stats}>
               <div className={styles.stat}><span>{t("В работе")}</span><b>{open.length}</b><small>{t("из {0} проектов", [projects.length])}</small></div>
-              <Link className={styles.stat} href="/inbox" style={{ color: "inherit", textDecoration: "none" }}><span>{t("Ждут вашего решения")}</span><b style={waiting.length ? { color: "#8a4b00" } : undefined}>{inbox ? waiting.length : "—"}</b><small>{waiting.length ? t("в {0} проектах", [waitingProjects]) : t("всё решено")}</small></Link>
+              <Link className={styles.stat} href="/inbox" style={{ color: "inherit", textDecoration: "none" }}><span>{t("Ждут вашего решения")}</span><b style={waiting.length ? { color: "#8a4b00" } : undefined}>{inbox ? waiting.length : "—"}</b><small>{waiting.length ? t("в {0} проектах", [waitingProjects]) : inbox ? t("всё решено") : inboxFailed ? t("не удалось загрузить") : t("загружаем…")}</small></Link>
               <div className={styles.stat}><span>{t("Опубликовано")}</span><b>{live.length}</b><small>{t("сайтов и приложений")}</small></div>
               <div className={styles.stat}><span>{t("Запросы к ИИ")}</span><b>{aiUsage ? aiUsage.used : "—"}</b><small>{aiUsage ? t("из {0} в этом месяце", [aiUsage.limit]) : t("в этом месяце")}</small></div>
             </div>
+
+            {inboxFailed && <p className={`${styles.notice} ${styles.info}`} role="status">{t("Не удалось проверить, что ждёт вашего решения.")} <button type="button" className={styles.linkButton} onClick={() => void loadInbox()}>{t("Повторить")}</button></p>}
 
             {waiting.length > 0 && (
               <>
@@ -229,7 +329,7 @@ export default function ProjectsPage() {
             </div>
             {shown.length === 0 ? (
               <div className={styles.empty}>
-                {filter === "open" ? <>{t("Нет проектов в работе.")} <button type="button" className={styles.linkButton} onClick={() => { setCreating(true); setStep(1); }}>{t("Начать новый")}</button></> : t("Здесь пока пусто.")}
+                {filter === "open" ? <>{t("Нет проектов в работе.")} <button type="button" className={styles.linkButton} onClick={() => setCreating(true)}>{t("Начать новый")}</button></> : t("Здесь пока пусто.")}
               </div>
             ) : (
               <div className={styles.tableWrap}>
@@ -314,7 +414,8 @@ export default function ProjectsPage() {
 
         {!loading && creating && (
           <>
-            <p className={styles.kicker}>{t("Новый проект · шаг")}{" "}{analysisOnly ? (step === 1 ? 1 : 2) : step}{" "}{analysisOnly ? t("из 2") : t("из 4")}</p>
+            <p className={styles.kicker}>{t("Новый проект · шаг")}{" "}{analysisOnly ? (step === 1 ? 1 : 2) : step}{" "}{analysisOnly ? t("из 2") : t("из 4")}{(step > 1 || story.trim() || name.trim()) && <>{" · "}<button type="button" className={styles.linkButton} onClick={startOver}>{t("Начать заново")}</button></>}</p>
+            {step === 1 && placesNotice}
             {step === 1 && (
               <>
                 <h1 className={styles.h1}>{t("Расскажите о своём деле")}</h1>
@@ -327,9 +428,9 @@ export default function ProjectsPage() {
                   <span className={styles.small}>{t("Не думайте о сайте — пишите о бизнесе. Технику подберём сами.")}</span>
                 </label>
                 <div className={styles.row} style={{ marginTop: 18 }}>
-                  {projects.length > 0 && <button className={styles.ghost} onClick={() => setCreating(false)}>{t("Отмена")}</button>}
+                  {projects.length > 0 && <button className={styles.ghost} onClick={() => setCreating(false)}>{t("К проектам")}</button>}
                   <div className={styles.spacer} />
-                  <button className={styles.button} disabled={story.trim().length < 10} onClick={() => { setPickYourself(false); setAnswers({}); if (typeKey === ANALYSIS) setTypeKey(null); setStep(2); }}>{t("Дальше")}</button>
+                  <button className={styles.button} disabled={story.trim().length < 10} onClick={() => { if (!typeKey || typeKey === ANALYSIS) { setPickYourself(false); setTypeKey(null); } setStep(2); }}>{t("Дальше")}</button>
                 </div>
                 <p className={styles.small} style={{ marginTop: 18 }}>
                   <button type="button" className={styles.linkButton} onClick={() => { setPickYourself(true); setTypeKey(null); setStep(2); }}>{t("Я знаю, какой сайт нужен — выбрать самому")}</button>
@@ -344,10 +445,10 @@ export default function ProjectsPage() {
                 {!pickYourself && (
                   <>
                     <p className={styles.lead}>{t("Ответьте о вашем бизнесе — по ответам видно, какой сайт подойдёт.")}</p>
-                    {suggested && Object.keys(suggested.hinted).length > 0 && <p className={styles.small}>{t("Часть ответов мы отметили по вашему рассказу — проверьте их.")}</p>}
+                    {suggestionReady && Object.keys(suggested.hinted).length > 0 && <p className={styles.small}>{t("Часть ответов мы отметили по вашему рассказу — проверьте их.")}</p>}
                     <div style={{ display: "grid", gap: 14, marginTop: 8 }}>
                       {(suggested?.questions ?? []).map((question) => {
-                        const value = suggested?.answers[question.key];
+                        const value = shownAnswers[question.key];
                         const current = typeof value === "boolean" ? (value ? "yes" : "no") : value;
                         return (
                           <fieldset key={question.key} className={styles.field} style={{ border: 0, padding: 0, margin: 0 }}>
@@ -365,7 +466,10 @@ export default function ProjectsPage() {
                         );
                       })}
                     </div>
-                    {suggested?.suggestion && (() => {
+                    {suggestFailed ? (
+                      <p className={`${styles.notice} ${styles.error}`} role="alert" style={{ marginTop: 18 }}>{suggestFailed} <button type="button" className={styles.linkButton} onClick={() => setSuggestTry((value) => value + 1)}>{t("Повторить")}</button></p>
+                    ) : !suggestionReady && <p className={styles.muted} role="status" style={{ marginTop: 18 }}>{t("Подбираем по вашим ответам…")}</p>}
+                    {suggestionReady && suggested.suggestion && (() => {
                       const pick = types.find((item) => item.key === suggested.suggestion!.type);
                       if (!pick) return null;
                       return (
@@ -403,14 +507,15 @@ export default function ProjectsPage() {
                     </button>
                   ))}
                 </div>
-                    {story.trim().length >= 10 && <p className={styles.small} style={{ marginTop: 14 }}><button type="button" className={styles.linkButton} onClick={() => { setPickYourself(false); }}>{t("← Подобрать по ответам о бизнесе")}</button></p>}
+                    {story.trim().length >= 10 && <p className={styles.small} style={{ marginTop: 14 }}><button type="button" className={styles.linkButton} onClick={() => { setTypeKey(null); setPickYourself(false); }}>{t("← Подобрать по ответам о бизнесе")}</button></p>}
                   </>
                 )}
+                {leftOut && <p className={`${styles.notice} ${styles.info}`} style={{ marginTop: 14 }}>{leftOut}</p>}
                 <p className={styles.small} style={{ marginTop: 14 }}>{t("Мобильные приложения пока не делаем.")}</p>
                 <div className={styles.row} style={{ marginTop: 18 }}>
                   <button className={styles.ghost} onClick={() => setStep(1)}>{t("Назад")}</button>
                   <div className={styles.spacer} />
-                  <button className={styles.button} disabled={!typeKey || typeKey === ANALYSIS} onClick={() => setStep(3)}>{t("Дальше")}</button>
+                  <button className={styles.button} disabled={!typeKey || typeKey === ANALYSIS || (!pickYourself && !suggestionReady)} onClick={() => { setAnswers(shownAnswers); setStep(3); }}>{t("Дальше")}</button>
                 </div>
               </>
             )}
@@ -433,6 +538,7 @@ export default function ProjectsPage() {
                   </div>
                   <span className={styles.small}>{t("На этом языке будут кнопки, формы и страницы записи на сайте, письма вашим клиентам, шаблоны и черновики ИИ. Интерфейс BuildPath остаётся на вашем языке. Поменять язык сайта после создания пока нельзя.")}</span>
                 </fieldset>}
+                {analysisOnly && createErrorBox}
                 <div className={styles.row}>
                   <button className={styles.ghost} onClick={() => setStep(analysisOnly ? 1 : 2)}>{t("Назад")}</button>
                   <div className={styles.spacer} />
@@ -444,21 +550,17 @@ export default function ProjectsPage() {
             )}
             {step === 4 && type && (
               <>
-                <h1 className={styles.h1}>{t("С чего начнём?")}</h1>
-                <p className={styles.lead}>{t("Если что-то у вас уже готово, начните сразу с этого этапа — не придётся делать работу заново.")}</p>
-                <div className={styles.choices}>
-                  <button type="button" className={styles.choice} aria-pressed={start === ""} onClick={() => setStart("")}>
-                    <strong>{t("С самого начала")}</strong>
-                    <span className={styles.small}>{t("Ответите на несколько вопросов о бизнесе — ИИ поможет со всем остальным.")}</span>
-                  </button>
-                  {startOptions.map((stage) => (
-                    <button key={stage.key} type="button" className={styles.choice} aria-pressed={start === stage.key} onClick={() => setStart(stage.key)}>
-                      <strong>{t("У меня уже есть:")}{" "}{stage.title.toLowerCase()}</strong>
-                      <span className={styles.small}>{stage.importHint}</span>
-                    </button>
-                  ))}
-                </div>
-                {start && <p className={`${styles.notice} ${styles.info}`} style={{ marginTop: 14 }}>{t("Мы откроем этот этап и предыдущие, чтобы вы могли вставить готовые материалы. Остальное сделаем вместе.")}</p>}
+                <h1 className={styles.h1}>{t("Проверьте и создайте проект")}</h1>
+                <section className={styles.estimate} aria-label={t("Что получится")}>
+                  <dl className={styles.facts}>
+                    <dt>{t("Название")}</dt><dd>{name.trim()}</dd>
+                    <dt>{t("Что получится")}</dt><dd>{type.title}<span className={styles.cellSub}>{type.description}</span></dd>
+                    <dt>{t("Язык сайта")}</dt><dd>{siteLocale === "ru" ? "Русский" : "English"}</dd>
+                    <dt>{t("Начнём")}</dt><dd>{startKey ? startOptions.find((stage) => stage.key === startKey)?.title : t("С самого начала")}</dd>
+                  </dl>
+                </section>
+                {leftOut && <p className={`${styles.notice} ${styles.info}`} style={{ marginTop: 14 }}>{leftOut}</p>}
+                {estimateFailed && <p className={styles.small} role="status" style={{ marginTop: 14 }}>{t("Не удалось посчитать смету. Проект можно создать и без неё.")}</p>}
                 {estimate && (
                   <section className={styles.estimate} aria-labelledby="estimate-title">
                     <h2 id="estimate-title" className={styles.h2}>{t("Сколько это будет стоить")}</h2>
@@ -482,10 +584,32 @@ export default function ProjectsPage() {
                     </p>
                   </section>
                 )}
+                {shortBy > 0 && aiUsage && <p className={`${styles.notice} ${styles.info}`} style={{ marginTop: 14 }}>{t("Запросов к ИИ в этом месяце может не хватить: до {0}. Когда они закончатся, этапы можно заполнять самому, дождаться следующего месяца или расширить тариф.", [shortBy])}</p>}
+                {startOptions.length > 0 && (
+                  <details className={styles.details} style={{ marginTop: 14 }} open={Boolean(startKey) || undefined}>
+                    <summary>{t("У меня уже есть готовые материалы")}</summary>
+                    <p className={styles.small}>{t("Если что-то у вас уже готово, начните сразу с этого этапа — не придётся делать работу заново.")}</p>
+                    <div className={styles.choices}>
+                      <button type="button" className={styles.choice} aria-pressed={startKey === ""} onClick={() => setStart("")}>
+                        <strong>{t("С самого начала")}</strong>
+                        <span className={styles.small}>{t("Ответите на несколько вопросов о бизнесе — ИИ поможет со всем остальным.")}</span>
+                      </button>
+                      {startOptions.map((stage) => (
+                        <button key={stage.key} type="button" className={styles.choice} aria-pressed={startKey === stage.key} onClick={() => setStart(stage.key)}>
+                          <strong>{t("У меня уже есть:")}{" "}{stage.title.toLowerCase()}</strong>
+                          <span className={styles.small}>{stage.importHint}</span>
+                        </button>
+                      ))}
+                    </div>
+                    {startKey && <p className={`${styles.notice} ${styles.info}`} style={{ marginTop: 14 }}>{t("Мы откроем этот этап и предыдущие, чтобы вы могли вставить готовые материалы. Остальное сделаем вместе.")}</p>}
+                  </details>
+                )}
+                {placesNotice}
+                {createErrorBox}
                 <div className={styles.row} style={{ marginTop: 18 }}>
                   <button className={styles.ghost} onClick={() => setStep(3)}>{t("Назад")}</button>
                   <div className={styles.spacer} />
-                  <button className={styles.button} disabled={busy || !workspace} onClick={create}>{busy ? t("Создаём…") : t("Создать проект")}</button>
+                  <button className={styles.button} disabled={busy || !workspace || noPlaces} onClick={create}>{busy ? t("Создаём…") : t("Создать проект")}</button>
                 </div>
               </>
             )}

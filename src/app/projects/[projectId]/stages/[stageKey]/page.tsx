@@ -92,6 +92,8 @@ export default function StagePage() {
   const [detail, setDetail] = useState<StageDetail | null>(null);
   const [draft, setDraft] = useState<unknown>(null);
   const [dirty, setDirty] = useState(false);
+  // The draft was filled by the platform, the person has not changed anything yet: nothing of theirs can be lost.
+  const [prefilled, setPrefilled] = useState(false);
   const [error, setError] = useState("");
   // A specialist whose confidentiality terms wait for acceptance sees them instead of the project.
   const [gated, setGated] = useState(false);
@@ -139,6 +141,7 @@ export default function StagePage() {
       const previewDesign = type === "techplan" ? next.options.techplan?.preview?.design ?? null : null;
       const current = next.current?.content && previewDesign && !(next.current.content as { design?: unknown }).design ? { ...(next.current.content as object), design: previewDesign } : next.current?.content;
       setDraft(current ?? (type === "story" ? { name: next.options.story?.name ?? "", story: next.options.brief?.intro ?? null } : type === "brief" ? {} : type === "offer" ? { services: [], hours: null } : type === "design" ? defaultDesign : type === "schedule" ? next.options.schedule?.template ?? null : type === "contracts" ? next.options.contracts?.template ?? null : type === "roadmap" ? next.options.roadmap?.template ?? null : type === "testplan" ? next.options.testplan?.template ?? null : type === "launch" ? { items: [] } : type === "module" ? { summary: "" } : type === "techplan" ? { ownerNotes: null, ...(next.options.techplan?.preview?.design ? { design: next.options.techplan.preview.design } : {}) } : null));
+      setPrefilled(!next.current);
       // A first style choice or the prefilled schedule is a ready-to-save draft: offer «Сохранить» right away.
       setDirty(!next.current && ((type === "story" && Boolean(next.options.brief?.intro)) || type === "design" || type === "schedule" || (type === "contracts" && Boolean(next.options.contracts?.template)) || (type === "roadmap" && Boolean(next.options.roadmap?.template)) || (type === "testplan" && Boolean(next.options.testplan?.template)) || type === "launch" || type === "module" || (type === "techplan" && Boolean(next.options.techplan?.preview))) && next.stage.canEdit);
       return next;
@@ -154,18 +157,18 @@ export default function StagePage() {
   const reopenGate = useCallback(() => { setGated(false); void load(); }, [load]);
 
   useEffect(() => {
-    if (!dirty) return;
+    if (!dirty || prefilled) return;
     const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  }, [dirty, prefilled]);
 
   async function run(label: string, action: () => Promise<void>) {
     setBusy(label); setError(""); setMessage("");
     try { await action(); } catch (caught) { setError(explainError(caught)); } finally { setBusy(""); }
   }
 
-  const edit = (next: unknown) => { setDraft(next); setDirty(true); };
+  const edit = (next: unknown) => { setDraft(next); setDirty(true); setPrefilled(false); };
 
   async function saveDraft(): Promise<StageDetail | null> {
     const saved = await api<{ versionNumber: number; changed: string[] }>(`/projects/${projectId}/stages/${stageKey}/draft`, {
@@ -1134,8 +1137,8 @@ export default function StagePage() {
             </>
           ) : dirty ? (
             <>
-              <span className={styles.bottomText}>{t("Есть несохранённые изменения.")}</span>
-              <button className={styles.ghost} disabled={Boolean(busy)} onClick={() => void load()}>{t("Отменить")}</button>
+              <span className={styles.bottomText}>{prefilled ? t("Мы заполнили черновик за вас. Проверьте его и сохраните.") : t("Есть несохранённые изменения.")}</span>
+              {!prefilled && <button className={styles.ghost} disabled={Boolean(busy)} onClick={() => void load()}>{t("Отменить")}</button>}
               <button className={styles.button} disabled={Boolean(busy)} onClick={() => run("save", async () => { await saveDraft(); })}>{busy === "save" ? t("Сохраняем…") : t("Сохранить")}</button>
             </>
           ) : policy && stage.status === "in_review" ? (

@@ -108,4 +108,8 @@ footer a:hover{color:var(--ink)}
 /* Home top bar: white band across the full width, like the app. */
 .topbar{position:relative;border-bottom:0}
 .topbar::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background:var(--surface);border-bottom:1px solid var(--line);z-index:-1}
-@media(max-width:400px){.topbar{gap:10px}.top-cta{padding:9px 12px;font-size:14px}}
+/* Phones: one line at 320px in every language. The brand keeps its mark and its accessible name when the word goes. */
+.topbar .top-cta{white-space:nowrap}
+@media(max-width:480px){.topbar{gap:8px}.topbar .brand{flex:none;font-size:17px;gap:8px}.topbar .lang-icon{display:none}.topbar .lang-switch{flex:none}.topbar .lang-switch select{width:86px;min-height:40px;text-overflow:ellipsis}.topbar .top-cta{min-width:0;overflow:hidden;text-overflow:ellipsis;padding:10px 12px;font-size:14px}}
+@media(max-width:380px){.topbar .brand>span:last-child{display:none}}
+@media(max-width:360px){h1{font-size:31px;overflow-wrap:break-word}}

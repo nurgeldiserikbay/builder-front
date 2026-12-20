@@ -9,11 +9,13 @@ import { useParams, useRouter } from "next/navigation";
 import { ApiError, api } from "@/lib/api";
 import { download, explainError, isPlanMessage, statusTone, type Journey } from "@/lib/journey";
 import styles from "../journey.module.css";
+import quickStyles from "./quick-start.module.css";
 import PublishCard from "./publish-card";
 import QuickEditCard from "./quick-edit-card";
 import InsightsCard from "./insights-card";
 import MonitoringCard from "./monitoring-card";
 import ProjectMap from "./project-map";
+import QuickStart, { type QuickStartView, type StoppedStage } from "./quick-start";
 import PhaseStrip from "./phases";
 import ReadinessCard from "./readiness-card";
 import Decisions from "./decisions";
@@ -34,6 +36,12 @@ const fileLabels: Record<string, string> = {
   "project.json": t("Все данные проекта (для разработчика или переноса)"),
 };
 
+/** The whole plan stays one tap away while the owner is on the short path; everywhere else it is simply there. */
+function PlanFold({ folded, count, children }: { folded: boolean; count: number; children: React.ReactNode }) {
+  if (!folded) return <>{children}</>;
+  return <details className={`${styles.details} ${quickStyles.fold}`}><summary>{t("Подробный план: этапов — {0}", [count])}</summary><div style={{ marginTop: 14 }}>{children}</div></details>;
+}
+
 export default function JourneyPage() {
   const router = useRouter();
   const { projectId } = useParams<{ projectId: string }>();
@@ -45,6 +53,9 @@ export default function JourneyPage() {
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
   const [busy, setBusy] = useState(false);
+  // The short path of a booking site; null for every other project and when it could not be loaded — the stages work without it.
+  const [quick, setQuick] = useState<QuickStartView | null>(null);
+  const [stopped, setStopped] = useState<StoppedStage | null>(null);
   const [view, setView] = useState<"map" | "list">("map");
   type Tab = "stages" | "team" | "money" | "publish" | "decisions" | "growth" | "result" | "activity";
   const [tab, setTab] = useState<Tab>("stages");
@@ -69,7 +80,11 @@ export default function JourneyPage() {
 
   const load = useCallback(async () => {
     try {
-      setJourney(await api<Journey>(`/projects/${projectId}/journey`));
+      const next = await api<Journey>(`/projects/${projectId}/journey`);
+      // Asked before the page is drawn, so the screen does not change under the owner's hand.
+      const short = next.project.projectType === "booking" && next.viewer.kind === "member" && ["draft", "active"].includes(next.project.status);
+      setQuick(short ? await api<QuickStartView>(`/projects/${projectId}/quick-start`).catch(() => null) : null);
+      setJourney(next);
     } catch (caught) {
       if (caught instanceof ApiError && caught.status === 401) { router.replace(`/login?next=${encodeURIComponent(window.location.pathname)}`); return; }
       // A project started as «Только анализ» has no stages: its home is the code analysis page.
@@ -81,6 +96,8 @@ export default function JourneyPage() {
 
   useEffect(() => { void load(); }, [load]);
   const reopen = useCallback(() => { setGated(false); void load(); }, [load]);
+
+  const stopAt = (stage: StoppedStage) => { setStopped(stage); void load(); };
 
   async function prepareResult() {
     setBusy(true);
@@ -104,6 +121,8 @@ export default function JourneyPage() {
   const archived = journey?.project.status === "archived";
   const paused = journey?.project.status === "paused";
   const cancelled = journey?.project.status === "cancelled";
+
+  const shortPath = quick?.state === "draft";
 
   return (
     <div className={styles.shell}>
@@ -166,7 +185,7 @@ export default function JourneyPage() {
                 {t("Проект завершён. Скачайте результат ниже или продолжите проект, если хотите что-то изменить.")}
                 <div style={{ marginTop: 10 }}><button className={styles.secondary} disabled={busy} onClick={() => setStatus("resume")}>{t("Продолжить проект")}</button></div>
               </div>
-            ) : (
+            ) : shortPath ? null : (
               <section className={styles.nextCard} aria-labelledby="next-title">
                 <div>
                   <p className={styles.kicker}>{t("Что дальше")}</p>
@@ -177,6 +196,14 @@ export default function JourneyPage() {
               </section>
             )}
 
+            {stopped && (
+              <p className={`${styles.notice} ${styles.warn}`} role="alert">
+                {t("Остановились на этапе «{0}»: его нужно посмотреть вам. Всё, что сделано до него, сохранено.", [stopped.title])}{" "}
+                <Link className={styles.linkButton} href={`/projects/${projectId}/stages/${stopped.key}`}>{t("Открыть этап")}</Link>
+              </p>
+            )}
+            {quick && shortPath && <QuickStart projectId={projectId} view={quick} onAssembled={() => router.push(`/projects/${projectId}/stages/build`)} onStopped={stopAt} />}
+            <PlanFold folded={shortPath} count={journey.stages.length}>
             <PhaseStrip phases={journey.phases?.items ?? []} onOpen={(phase) => {
               // A stage phase opens its first unfinished stage; launch and after-launch live on the publication tab.
               if (phase.kind === "publish") { openTab("publish"); return; }
@@ -221,6 +248,8 @@ export default function JourneyPage() {
               })}
             </ol>}
             <p className={styles.small} style={{ margin: "16px 0 0", maxWidth: "80ch" }}>{t("Этап открывается, когда приняты те, от которых он зависит. Этапы в одной строке делаются одновременно: они построены на общем утверждённом контракте. Принятый этап можно изменить позже — следующие этапы получат уведомление.")}</p>
+            </PlanFold>
+            {quick && !shortPath && <details className={`${styles.details} ${quickStyles.fold}`} style={{ marginTop: 16 }}><summary>{t("Проверить запись как клиент")}</summary><QuickStart projectId={projectId} view={quick} onAssembled={() => router.push(`/projects/${projectId}/stages/build`)} onStopped={stopAt} /></details>}
             </>}
 
             {tab === "team" && !specialist && <TeamCard projectId={projectId} />}
